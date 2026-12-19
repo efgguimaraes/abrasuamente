@@ -1,2 +1,19 @@
-# abrasuamente
-ABRASUAMENTE: todos os arquivos e automações
+# ABRASUAMENTE
+
+Workflows do n8n (n8n.peniel-engenharia.com) exportados em 2026-12-19.
+
+**Observações**
+- Chaves, tokens e senhas escritos nos workflows foram trocados por `<<REMOVIDO>>`. As credenciais do n8n não vêm na exportação; ao importar, reconecte as credenciais.
+- Arquivos de mídia que estavam embutidos dentro dos nós de código (vídeos e imagens em base64) foram trocados por `<<ARQUIVO_EMBUTIDO_REMOVIDO>>` para o repositório guardar só a lógica.
+- Para importar um workflow: no n8n, crie um workflow novo, clique em ⋯ → Import from File e escolha o .json.
+
+## Workflows (6)
+
+| Workflow | Ativo | Atualizado | Arquivo |
+|---|---|---|---|
+| ABRASUAMENTE \| Marketing \| Feed e Reels \| Prévia | Não | 2026-12-17 | [workflows/marketing/feed-e-reels-previa-vu22WA.json](workflows/marketing/feed-e-reels-previa-vu22WA.json) |
+| ABRASUAMENTE \| Marketing \| Feed e Reels \| v2 pesquisa e agenda (desativado) | Não | 2026-12-18 | [workflows/marketing/feed-e-reels-v2-pesquisa-e-agenda-desativado-LEUZE9.json](workflows/marketing/feed-e-reels-v2-pesquisa-e-agenda-desativado-LEUZE9.json) |
+| ABRASUAMENTE \| Marketing \| Feed e Reels \| v3 vídeo e publicar (desativado) | Sim | 2026-12-18 | [workflows/marketing/feed-e-reels-v3-video-e-publicar-desativado-ZEVaeh.json](workflows/marketing/feed-e-reels-v3-video-e-publicar-desativado-ZEVaeh.json) |
+| ABRASUAMENTE \| Prévia de trilhas por tema \| Módulo | Não | 2026-12-09 | [workflows/previa-de-trilhas-por-tema/modulo-RDkuBo.json](workflows/previa-de-trilhas-por-tema/modulo-RDkuBo.json) |
+| ABRASUAMENTE \| QA da revisora \| Amostra fictícia | Não | 2026-12-09 | [workflows/qa-da-revisora/amostra-ficticia-7MO6Dm.json](workflows/qa-da-revisora/amostra-ficticia-7MO6Dm.json) |
+| ABRASUAMENTE \| Revisora de mídia \| Prévia | Não | 2026-12-09 | [workflows/revisora-de-midia/previa-KSeXlP.json](workflows/revisora-de-midia/previa-KSeXlP.json) |
