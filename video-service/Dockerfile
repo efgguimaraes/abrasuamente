@@ -10,6 +10,6 @@ WORKDIR /app
 COPY package.json server.js render.js musica.js piper_voz.py ./
 COPY fonts ./fonts
 ENV PORT=3000 PIPER_PYTHON=/opt/piper/bin/python PIPER_MODELO=/opt/vozes/pt_BR-faber-medium.onnx
-EXPOSE 3000
+EXPOSE 80 3000
 USER node
 CMD ["node", "server.js"]

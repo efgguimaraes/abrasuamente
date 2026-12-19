@@ -4,11 +4,12 @@
 'use strict';
 const http = require('http');
 const { renderizar } = require('./render');
-const PORTA = Number(process.env.PORT) || 3000;
+// Escuta na porta 80 (a que o n8n chama) e também na 3000.
+const PORTAS = [...new Set([80, 3000, Number(process.env.PORT) || 3000])];
 const CHAVE = process.env.CHAVE || ''; // opcional: se definida, o n8n manda no cabeçalho x-chave
 let fila = Promise.resolve();
 
-http.createServer((req, res) => {
+const app = (req, res) => {
   if (req.method === 'GET' && req.url === '/saude') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"ok":true}'); }
   if (req.method !== 'POST' || req.url !== '/render') { res.writeHead(404); return res.end(); }
   if (CHAVE && req.headers['x-chave'] !== CHAVE) { res.writeHead(401); return res.end('{"erro":"chave"}'); }
@@ -26,4 +27,9 @@ http.createServer((req, res) => {
       res.end(JSON.stringify({ erro: String(e && e.message || e).slice(0, 800) }));
     });
   });
-}).listen(PORTA, () => console.log('abrasuamente-video na porta ' + PORTA));
+};
+for (const p of PORTAS) {
+  const srv = http.createServer(app);
+  srv.on('error', (e) => console.log('não abriu a porta ' + p + ': ' + e.code));
+  srv.listen(p, () => console.log('abrasuamente-video na porta ' + p));
+}
