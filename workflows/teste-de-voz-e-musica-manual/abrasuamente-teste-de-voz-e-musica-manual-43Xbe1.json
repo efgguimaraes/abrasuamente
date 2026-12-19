@@ -1,0 +1,292 @@
+{
+  "name": "ABRASUAMENTE | Teste de voz e música (manual)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6b335a93-8c29-4858-af9a-1b880c205137",
+      "name": "Teste | vídeo com voz (manual)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1536,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const VOZ = 'Charon';\nconst MODELO_VOZ = 'gemini-3.8-flash-tts';\nconst ESTILO = 'Leia em português do Brasil, com voz calma, acolhedora e serena, como um devocional cristão.';\n// Texto de exemplo para ouvir a voz, a música e a legenda.\nconst texto = 'Você já perguntou a Deus por que está onde está? Ester usou a posição dela para salvar o seu povo. Talvez você também esteja aí para um momento como este. Deus te abençoe.';\nconst palavras = texto.split(' ');\nreturn [{ json: { chat_id: '756796238', texto, palavras, titulo: 'Para um momento como este', referencia: 'Ester 4:14',\n  gemini: { model: MODELO_VOZ, input: [{ type: 'user_input', content: [{ type: 'text', text: texto, annotations: [{ type: 'speech_metadata', style: ESTILO }] }] }], response_format: { type: 'audio' }, generation_config: { speech_config: [{ voice: VOZ }] } } } }];"
+      },
+      "id": "a107c0cf-adc4-4f7b-aeeb-47274d4db2b4",
+      "name": "Teste | texto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1328,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/interactions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.gemini) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "f6b653c0-ea69-48bd-b751-9adb331bb154",
+      "name": "Teste | Gemini voz",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1104,
+        112
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "F4aiHuvzq3MdwAyb",
+          "name": "ABRASUAMENTE | Gemini gratuito"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Junta a voz com o texto de exemplo.\nconst p = $('Teste | texto').first().json;\nconst g = $input.first().json || {};\nlet audio = '';\nfor (const st of g.steps || []) for (const c of st.content || []) if (c.type === 'audio' && c.data) audio = c.data;\nconst temVoz = !!audio;\nreturn [{ json: { chat_id: p.chat_id, temVoz, erroVoz: temVoz ? '' : String((g.error && (g.error.message || JSON.stringify(g.error))) || 'sem resposta').slice(0, 300),\n  pedido: { texto: p.texto, palavras: [], audio_b64: audio, fonte_voz: 'gemini', voz_reserva: true, titulo: p.titulo, referencia: p.referencia, paleta: 0, semente: 7, musica: true } } }];"
+      },
+      "id": "f0089afa-e80a-4b90-bbdf-06a2c65bb239",
+      "name": "Teste | pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -880,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://abrasuamente_video:80/render",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.pedido) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 180000
+        }
+      },
+      "id": "464ce540-276e-4694-9367-d62c77b79fae",
+      "name": "Teste | montar vídeo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -656,
+        112
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Legenda do vídeo de teste.\nconst p = $('Teste | pedido').first().json;\nconst it = $input.first();\nif (!it.binary || !it.binary.data) return [{ json: { chat_id: p.chat_id, semVideo: true, text: '⚠️ Teste: o serviço de vídeo não respondeu (' + String((it.json.error && it.json.error.message) || JSON.stringify(it.json).slice(0, 200)) + ').' } }];\nreturn [{ json: { chat_id: p.chat_id, legenda: 'Abrasuamente | Teste de vídeo com voz e música. Voz usada: ' + (({gemini:'Gemini', piper:'Piper (reserva)', nenhuma:'nenhuma'})[(it.json.headers || {})['x-voz']] || (it.json.headers || {})['x-voz'] || '?') + (p.temVoz ? '' : '. O Gemini não respondeu: ' + p.erroVoz) + '. Não é para publicar.' }, binary: it.binary }];"
+      },
+      "id": "a4f93d47-cf46-439a-9447-4e51523d563d",
+      "name": "Teste | legenda",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -448,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cf51c507-998c-4639-b903-0b7404d809cc",
+              "leftValue": "={{ !$json.semVideo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "acaa2a4c-bd25-4d14-974c-3c1adb86fdfd",
+      "name": "Teste | tem vídeo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendVideo",
+        "chatId": "={{ $json.chat_id }}",
+        "binaryData": true,
+        "additionalFields": {
+          "caption": "={{ $json.legenda }}"
+        }
+      },
+      "id": "ac46a50f-272b-46f9-8cc9-7e821d1e675a",
+      "name": "Teste | enviar vídeo",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "d84b12ac-7e1a-4ba0-a91d-84282fe03484",
+      "credentials": {
+        "telegramApi": {
+          "id": "F8Ez661ppHpbiZYy",
+          "name": "ABRASUAMENTE | Telegram exclusivo"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d3b52f85-4f6c-42f4-abf4-94200bedc771",
+      "name": "Teste | avisar falha",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        160
+      ],
+      "webhookId": "6b9539ce-0042-425d-9cac-c6b6981532ef",
+      "credentials": {
+        "telegramApi": {
+          "id": "F8Ez661ppHpbiZYy",
+          "name": "ABRASUAMENTE | Telegram exclusivo"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Teste | vídeo com voz (manual)": {
+      "main": [
+        [
+          {
+            "node": "Teste | texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Teste | texto": {
+      "main": [
+        [
+          {
+            "node": "Teste | Gemini voz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Teste | Gemini voz": {
+      "main": [
+        [
+          {
+            "node": "Teste | pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Teste | pedido": {
+      "main": [
+        [
+          {
+            "node": "Teste | montar vídeo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Teste | montar vídeo": {
+      "main": [
+        [
+          {
+            "node": "Teste | legenda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Teste | legenda": {
+      "main": [
+        [
+          {
+            "node": "Teste | tem vídeo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Teste | tem vídeo?": {
+      "main": [
+        [
+          {
+            "node": "Teste | enviar vídeo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Teste | avisar falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "meta": {
+    "n8nId": "43Xbe1D9wYt99h1r",
+    "createdAt": "2026-12-19T16:32:01.454Z",
+    "updatedAt": "2026-12-19T16:32:01.454Z"
+  }
+}
