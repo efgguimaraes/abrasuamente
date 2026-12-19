@@ -1,0 +1,959 @@
+{
+  "name": "ABRASUAMENTE | Marketing | Feed e Reels | v2 pesquisa e agenda (desativado)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "id": "11855912-3f10-436c-ab2e-bff8a4e2e288",
+      "name": "Telegram | Bot exclusivo Abrasuamente",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        48,
+        624
+      ],
+      "webhookId": "c74e2dcd-d1b7-498c-96a9-7444b5bc165b",
+      "credentials": {
+        "telegramApi": {
+          "id": "F8Ez661ppHpbiZYy",
+          "name": "ABRASUAMENTE | Telegram exclusivo"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "0dd79eda-b994-4cba-b5a7-2de0cc751e10",
+      "name": "Teste manual (exemplo Ester 4:14)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        48,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Teste manual: simula o pedido que você mandou em 10/12. As mensagens vão para o seu Telegram; nada é publicado.\nreturn [{ json: { teste_manual: true, texto: \"Crie um vídeo de 20 segundos inspirado em Ester 4:14. Abra com a pergunta: “Já perguntou a Deus por que você está onde está?” Mostre cenas de alguém ajudando outra pessoa no dia a dia. Use esta narração: “Ester usou sua posição para ajudar seu povo. Hoje, onde você está, quem você pode ajudar? Deus te abençoe.” Termine com “Para um momento como este | Ester 4:14”. Prepare um MP4 vertical para Reels (9:16) e outro para Feed (4:5), com legendas diferentes para Facebook e Instagram.\" } }];"
+      },
+      "id": "ebaaf8fe-5f1c-4364-a3b2-bba9d31d3cc7",
+      "name": "Exemplo de pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "30 6 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "15 8 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "0 10 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "0 11 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "30 11 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "0 13 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "30 13 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "0 15 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "0 16 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "30 16 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "30 17 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "0 18 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "0 19 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "0 20 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "0 21 * * *"
+            }
+          ]
+        }
+      },
+      "id": "91ccb7e0-bc7f-42b7-97eb-529d7bde3a4a",
+      "name": "Agenda | 18 horários (prévia 1h antes)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        944
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Agenda: 9 postagens por dia, cada horário com um tema diferente.\n// Para mudar horários ou temas, edite a lista abaixo e os horários no nó \"Agenda | 9 horários\".\n// Cada rede tem a sua agenda: 9 postagens por dia, temas diferentes entre si.\n// \"h\" é o horário da postagem; a prévia chega 1 hora antes, para dar tempo de aprovar.\n// Horários tirados de estudos de 2026 (Instagram: Buffer, Metricool, Opinion Box; Facebook: Metricool, SocialPilot).\n// O nicho de cada rede fica no nó \"Pedido | montar entendimento\".\nconst AGENDA = {\n  instagram: [\n    { h: '07:00', tema: 'Bom dia com fé', formato: 'imagem', angulo: 'frase curta de ânimo para começar o dia, com convite para seguir o perfil' },\n    { h: '09:00', tema: 'Versículo do dia', formato: 'imagem', angulo: 'versículo com aplicação prática, feito para salvar' },\n    { h: '12:00', tema: 'Oração rápida', formato: 'video', angulo: 'oração curta para repetir na pausa do almoço' },\n    { h: '14:30', tema: 'Pergunta que faz pensar', formato: 'imagem', angulo: 'uma pergunta direta que leve a pessoa a comentar' },\n    { h: '17:00', tema: 'Esperança na luta', formato: 'video', angulo: 'para quem está cansado ou ansioso, sem prometer cura' },\n    { h: '18:30', tema: 'Gratidão', formato: 'video', angulo: 'reconhecer as bênçãos pequenas do dia' },\n    { h: '20:00', tema: 'Personagem bíblico', formato: 'video', angulo: 'lição de um personagem da Bíblia para hoje, com gancho forte' },\n    { h: '21:00', tema: 'Propósito', formato: 'video', angulo: 'onde você está, quem você pode ajudar' },\n    { h: '22:00', tema: 'Boa noite e descanso', formato: 'imagem', angulo: 'entregar o dia a Deus e descansar' }\n  ],\n  facebook: [\n    { h: '07:30', tema: 'Bom dia abençoado', formato: 'imagem', angulo: 'mensagem de bom dia para compartilhar com a família' },\n    { h: '09:15', tema: 'Palavra para hoje', formato: 'imagem', angulo: 'versículo explicado em linguagem simples' },\n    { h: '10:00', tema: 'Pedido de oração', formato: 'imagem', angulo: 'convidar as pessoas a deixarem seus pedidos de oração nos comentários' },\n    { h: '11:00', tema: 'Família abençoada', formato: 'video', angulo: 'casamento, filhos ou pais à luz da Palavra' },\n    { h: '12:30', tema: 'Oração do meio-dia', formato: 'video', angulo: 'oração curta pela casa e pelo trabalho' },\n    { h: '14:00', tema: 'Testemunho de fé', formato: 'imagem', angulo: 'história curta de superação, sem inventar nomes ou fatos' },\n    { h: '16:00', tema: 'Ensino bíblico', formato: 'video', angulo: 'um ensino curto de uma passagem, para quem quer entender a Bíblia' },\n    { h: '17:30', tema: 'Gratidão em família', formato: 'imagem', angulo: 'agradecer pelas pessoas da casa, feito para marcar alguém' },\n    { h: '19:00', tema: 'Boa noite com Deus', formato: 'video', angulo: 'oração da noite para entregar as preocupações' }\n  ]\n};\nconst CHAT = '756796238';\nconst store = $getWorkflowStaticData('global');\nif (store.agendaPausada) return [];\nconst now = Date.now();\nconst sp = new Date(new Date(now).toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));\nconst minutos = sp.getHours() * 60 + sp.getMinutes();\n// Escolhe a postagem (de qualquer rede) cuja prévia, 1 hora antes, está mais perto de agora.\nlet rede = null, idx = 0, menor = 1e9;\nfor (const [r, lista] of Object.entries(AGENDA)) lista.forEach((it, i) => { const [hh, mm] = it.h.split(':').map(Number); const dif = Math.abs(hh * 60 + mm - 60 - minutos); if (dif < menor) { menor = dif; idx = i; rede = r; } });\nif (menor > 7) return [];\nconst s = AGENDA[rede][idx];\nconst dia = sp.toISOString().slice(0, 10);\nconst feitos = store.agendaFeitos ?? (store.agendaFeitos = {});\nconst chave = dia + '#' + rede + '#' + idx;\nif (feitos[chave]) return [];\nfeitos[chave] = now;\nfor (const k of Object.keys(feitos)) if (feitos[k] < now - 3 * 86400000) delete feitos[k];\nconst usados = (store.agendaVersiculos ?? {})[rede + '|' + s.tema] || [];\nconst formatoTxt = s.formato === 'video'\n  ? 'um vídeo curto de 15 a 20 segundos, vertical 9:16'\n  : 'uma arte 4:5 com frase curta';\nconst nomeRede = rede === 'instagram' ? 'Instagram' : 'Facebook';\nconst pedido = 'Postagem agendada para o ' + nomeRede + ' (' + (idx + 1) + '/9), programada para ' + s.h + '. Só para o ' + nomeRede + ', no nicho dele. Tema: ' + s.tema + '. Crie ' + formatoTxt + ', com foco em ' + s.angulo + '. Escolha um versículo que combine' + (usados.length ? ' e que não seja nenhum destes, já usados nos últimos dias: ' + usados.join(', ') : '') + '. Objetivo: atrair seguidores novos e contatos para o perfil.';\nconst hora = new Date(now).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });\nreturn [{ json: { chat: CHAT, inicio: now, hora, rota: 'pedido', modo: 'agenda', pedido, dica: s.formato, agenda: { rede, n: idx + 1, h: s.h, tema: s.tema } } }];\n"
+      },
+      "id": "8a1db171-b30f-40ad-8dcb-8063b25d25e7",
+      "name": "Agenda | escolher postagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        944
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Recebe a mensagem do Telegram (ou o teste manual), confere se é do Eduardo e decide o caminho.\nconst u = $input.first().json;\nconst CHAT = '756796238';\nconst OWNER = '756796238';\nlet q = null, m = null, f = null;\nif (u.teste_manual) {\n  m = { chat: { id: CHAT, type: 'private' }, from: { id: OWNER }, text: u.texto };\n  f = m.from;\n} else {\n  q = u.callback_query;\n  m = q ? q.message : u.message;\n  f = q ? q.from : m?.from;\n}\nif (!m || m.chat?.type !== 'private' || String(m.chat.id) !== CHAT || !f || String(f.id) !== OWNER || f.is_bot) return [];\n\nconst store = $getWorkflowStaticData('global');\nconst drafts = store.abrDrafts ?? (store.abrDrafts = {});\nconst now = Date.now();\nfor (const k of Object.keys(drafts)) if (drafts[k].until < now) delete drafts[k];\nconst hora = new Date(now).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });\nconst base = { chat: CHAT, inicio: now, hora };\n\nif (q) {\n  const ref = String(m.text || '').match(/^Abrasuamente \\| Prévia #([a-z0-9-]+)$/m)?.[1];\n  if (!ref || !['ab:approve', 'ab:adjust'].includes(q.data)) return [];\n  return [{ json: { ...base, rota: 'botao', decisao: q.data.slice(3), ref } }];\n}\n\nconst texto = typeof m.text === 'string' ? m.text : (typeof m.caption === 'string' ? m.caption : null);\nif (texto === null) return [{ json: { ...base, rota: 'aviso', aviso: 'Por enquanto eu só leio texto. Escreva o pedido em uma mensagem.' } }];\nlet t = texto.trim();\n\nif (!t || /^\\/?(start|ajuda|help)(?:@\\w+)?$/i.test(t)) return [{ json: { ...base, rota: 'ajuda' } }];\n\n// Ajuste: \"/ajuste CÓDIGO o que mudar\", ou a próxima mensagem depois de tocar em \"Pedir ajuste\".\nlet ajusteRef = null, ajusteTexto = '';\nconst adj = t.match(/^\\/ajuste\\s+([a-z0-9-]+)\\s+([\\s\\S]+)$/i);\nif (adj) { ajusteRef = adj[1]; ajusteTexto = adj[2].trim(); }\nelse if (/^\\/ajuste\\b/i.test(t)) return [{ json: { ...base, rota: 'aviso', aviso: 'Para ajustar, toque em \"🔴 Pedir ajuste\" na prévia e depois escreva o que quer mudar.' } }];\nelse if (!t.startsWith('/')) {\n  const aberto = Object.entries(drafts)\n    .filter(([, d]) => d.chat === CHAT && d.status === 'adjust' && (d.ajusteAte || 0) > now)\n    .sort((a, b) => (b[1].ajusteAte || 0) - (a[1].ajusteAte || 0))[0];\n  if (aberto) { ajusteRef = aberto[0]; ajusteTexto = t; }\n}\nif (ajusteRef) {\n  const d = drafts[ajusteRef];\n  if (!d || d.chat !== CHAT || d.status !== 'adjust') return [{ json: { ...base, rota: 'aviso', aviso: 'Não achei essa prévia para ajustar (ela pode ter expirado). Envie o pedido de novo.' } }];\n  return [{ json: { ...base, rota: 'pedido', modo: 'ajuste', pedido: d.pedido, ajuste: ajusteTexto, refAnterior: ajusteRef, resumoAnterior: d.resumo || '', dica: d.dica || '' } }];\n}\n\nconst ag = t.match(/^\\/agenda(?:@\\w+)?\\s*(.*)$/i);\nif (ag) {\n  const w = ag[1].trim().toLowerCase();\n  const acao = /^(pausar|parar|desligar)/.test(w) ? 'pausar' : /^(ligar|voltar|retomar|ativar)/.test(w) ? 'ligar' : 'ver';\n  return [{ json: { ...base, rota: 'agenda', acao } }];\n}\n\nconst radar = t.match(/^\\/radar(?:@\\w+)?\\s*([\\s\\S]*)$/i);\nif (radar) {\n  if (!radar[1].trim()) return [{ json: { ...base, rota: 'aviso', aviso: 'Diga o tema depois do /radar. Ex.: /radar vídeos curtos sobre Ester 4:14' } }];\n  return [{ json: { ...base, rota: 'pedido', modo: 'radar', pedido: radar[1].trim(), dica: '' } }];\n}\n\n// Pedido normal: com ou sem /video, /imagem, /lote no começo.\nlet dica = '';\nconst cmd = t.match(/^\\/(imagem|video|vídeo|lote)(?:@\\w+)?\\s*([\\s\\S]*)$/i);\nif (cmd) { dica = cmd[1].toLowerCase().replace('í', 'i'); t = cmd[2].trim(); }\nelse if (t.startsWith('/')) return [{ json: { ...base, rota: 'ajuda' } }];\nif (t.length < 8) return [{ json: { ...base, rota: 'aviso', aviso: 'Escreva o que você quer criar. Ex.: Crie um vídeo de 20 segundos sobre Ester 4:14 para Reels e Feed.' } }];\nreturn [{ json: { ...base, rota: 'pedido', modo: 'criar', pedido: t.slice(0, 4000), dica } }];\n"
+      },
+      "id": "59550922-f705-465d-91c8-8ee2e66172b2",
+      "name": "Entender mensagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ef2b3b1a-c50a-427a-86a5-1167ec967934",
+              "leftValue": "={{ $json.rota }}",
+              "rightValue": "pedido",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "fe92eee6-8d9f-4f27-9c6e-eeb9c3cd4b9c",
+      "name": "É pedido de conteúdo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        704,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Botões, ajuda e avisos. Nada aqui publica.\nconst d = $input.first().json;\nconst store = $getWorkflowStaticData('global');\nconst drafts = store.abrDrafts ?? (store.abrDrafts = {});\nconst send = (text) => [{ json: { chat_id: d.chat, text } }];\nif (d.rota === 'botao') {\n  const z = drafts[d.ref];\n  if (!z || z.chat !== d.chat) return send('Essa prévia expirou. Envie o pedido de novo para gerar outra.');\n  if (z.status === 'approved') return send('A prévia #' + d.ref + ' já estava aprovada. Nada foi publicado.');\n  if (d.decisao === 'approve') {\n    z.status = 'approved';\n    return send('✅ Prévia #' + d.ref + ' aprovada. A publicação ainda não está ligada; nada foi publicado.');\n  }\n  if (d.decisao === 'adjust') {\n    z.status = 'adjust';\n    z.ajusteAte = Date.now() + 30 * 60000;\n    return send('🔴 Certo. Escreva numa mensagem o que quer mudar na prévia #' + d.ref + '. Pode ser direto, como \"troque a abertura por...\" ou \"legenda do Instagram mais curta\". Vale pelos próximos 30 minutos.');\n  }\n  return [];\n}\nif (d.rota === 'aviso') return send(d.aviso);\nif (d.rota === 'agenda') {\n  if (d.acao === 'pausar') { store.agendaPausada = true; return send('⏸️ Agenda pausada. Nenhuma postagem agendada será criada até você mandar /agenda ligar.'); }\n  if (d.acao === 'ligar') { store.agendaPausada = false; return send('▶️ Agenda ligada. A próxima prévia chega 1 hora antes do horário da postagem.'); }\n  // Se mudar os horários no nó \"Agenda | escolher postagem\", atualize esta lista também.\n  return send([\n    'Agenda da Abrasuamente (' + (store.agendaPausada ? 'pausada' : 'ligada') + ')',\n    'A prévia de cada postagem chega 1 hora antes, para você aprovar.',\n    '',\n    'Instagram: 07:00 Bom dia com fé · 09:00 Versículo do dia · 12:00 Oração rápida · 14:30 Pergunta que faz pensar · 17:00 Esperança na luta · 18:30 Gratidão · 20:00 Personagem bíblico · 21:00 Propósito · 22:00 Boa noite e descanso',\n    '',\n    'Facebook: 07:30 Bom dia abençoado · 09:15 Palavra para hoje · 10:00 Pedido de oração · 11:00 Família abençoada · 12:30 Oração do meio-dia · 14:00 Testemunho de fé · 16:00 Ensino bíblico · 17:30 Gratidão em família · 19:00 Boa noite com Deus',\n    '',\n    '/agenda pausar  para parar · /agenda ligar  para voltar'\n  ].join('\\n'));\n}\nreturn send([\n  'Abrasuamente | Como pedir',\n  '',\n  'Escreva o pedido do jeito que quiser, com ou sem comando. Exemplo:',\n  'Crie um vídeo de 20 segundos inspirado em Ester 4:14. Abra com a pergunta \"...\". Use esta narração: \"...\". Legendas diferentes para Facebook e Instagram.',\n  '',\n  'O que eu faço:',\n  '1. Mostro como entendi o pedido.',\n  '2. Busco no YouTube vídeos parecidos e escolho os que se encaixam.',\n  '3. Escrevo roteiro, textos de tela, narração e legendas seguindo o que você pediu. Textos entre aspas entram exatamente como você escreveu.',\n  '4. Mando a prévia para você aprovar ou pedir ajuste.',\n  '',\n  'Outros comandos:',\n  '/radar TEMA  mostra vídeos em alta sobre o tema e ideias de pauta.',\n  '/agenda  mostra os 9 horários de cada rede (/agenda pausar ou /agenda ligar).',\n  '/ajuda  mostra esta mensagem.',\n  '',\n  'Nada é publicado por este fluxo.'\n].join('\\n'));\n"
+      },
+      "id": "c523df09-70da-4d10-b1cf-9a1ec3ddf517",
+      "name": "Resposta rápida",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        928,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "84a83d7a-46fe-4e9f-956c-787f07e3ebf3",
+      "name": "Telegram | Enviar resposta",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1152,
+        832
+      ],
+      "webhookId": "d90d2e6f-966f-4cc0-ad90-724df490341c",
+      "credentials": {
+        "telegramApi": {
+          "id": "F8Ez661ppHpbiZYy",
+          "name": "ABRASUAMENTE | Telegram exclusivo"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== PARÂMETROS QUE VOCÊ PODE EDITAR =====\n// Nicho e público de cada rede. Troque o texto entre aspas pelo nicho real de cada perfil.\nconst NICHOS = {\n  instagram: { perfil: '@abrasuamente_01', nicho: 'Devocionais e mensagens de fé cristã', publico: 'cristãos evangélicos que buscam devocionais curtos e mensagens bíblicas de fé, oração e esperança para o dia a dia', chamada: 'seguir o perfil para receber o devocional do dia, salvar e enviar para alguém' },\n  // Facebook: mesmo nicho por enquanto. Se a página tiver outro foco, troque as frases abaixo.\n  facebook: { perfil: 'facebook.com/abrasuamente01', nicho: 'Devocionais e mensagens de fé cristã', publico: 'cristãos evangélicos, adultos e famílias, que compartilham mensagens de fé, oração e esperança', chamada: 'curtir a página, compartilhar com quem precisa e deixar um pedido de oração' }\n};\n// ===========================================\nconst x = $input.first().json;\nconst pedido = String(x.pedido || '');\n// Textos entre aspas são obrigatórios e entram exatamente como escritos.\nconst fonte = x.modo === 'ajuste' ? pedido + '\\n' + (x.ajuste || '') : pedido;\nconst citacoes = [...new Set([...fonte.matchAll(/[“\"]([^”\"]{3,400})[”\"]/g)].map(m => m[1].trim()))];\nconst sistema = [\n  'Você é o editor-chefe da página evangélica ABRASUAMENTE.',\n  'Sua tarefa agora é só ENTENDER o pedido do dono, sem criar nada ainda.',\n  'Responda somente com um objeto JSON com estas chaves:',\n  'resumo (uma frase dizendo o que ele pediu), tipo (\"video\", \"imagem\", \"carrossel\" ou \"texto\"), duracao_seg (número ou null),',\n  'formatos (lista, ex.: [\"Reels 9:16\",\"Feed 4:5\"]), redes (lista com \"instagram\" e/ou \"facebook\"), legendas_separadas (true/false),',\n  'referencia_biblica (texto ou null), abertura (texto exato pedido ou null), narracao (texto exato pedido ou null), cenas (lista do que mostrar),',\n  'texto_final (texto exato pedido ou null), outras_exigencias (lista), entregaveis (lista do que ele quer receber),',\n  'busca_youtube (3 a 6 palavras em português para achar no YouTube vídeos parecidos com o que ele quer), videos_curtos (true se for vídeo curto tipo Reels/Shorts).',\n  'Regras: não invente nada que ele não pediu; o que ele não disse fica null ou lista vazia. Textos entre aspas são literais: copie sem mudar uma letra.',\n  'Se não disser a rede, use as duas. Se for um ajuste, junte o pedido original com o ajuste, e o ajuste manda.'\n].join('\\n');\nlet usuario = x.modo === 'ajuste'\n  ? 'PEDIDO ORIGINAL:\\n' + pedido + '\\n\\nCOMO FICOU A PRÉVIA ANTERIOR (resumo):\\n' + (x.resumoAnterior || '-') + '\\n\\nAJUSTE PEDIDO AGORA:\\n' + x.ajuste\n  : 'PEDIDO:\\n' + pedido;\nif (x.dica) usuario += '\\n\\n(Ele usou o comando /' + x.dica + '.)';\nif (x.modo === 'radar') usuario += '\\n\\n(É um /radar: ele quer ver o que está funcionando sobre esse tema, sem criar o conteúdo ainda.)';\nif (citacoes.length) usuario += '\\n\\nTEXTOS ENTRE ASPAS (obrigatórios, literais):\\n' + citacoes.map(c => '- ' + c).join('\\n');\nconst corpo = {\n  model: 'openai/gpt-oss-120b', temperature: 0.2, reasoning_effort: 'low', max_completion_tokens: 1500,\n  response_format: { type: 'json_object' },\n  messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }]\n};\nreturn [{ json: { ...x, citacoes, nichos: NICHOS, corpo } }];\n"
+      },
+      "id": "857ed922-c678-4a80-94e3-9de7b2d4f5cb",
+      "name": "Pedido | montar entendimento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        928,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "groqApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.corpo) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "383eed06-ed41-4b0b-a396-b71f0741b66d",
+      "name": "Groq | entender pedido",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1152,
+        624
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "groqApi": {
+          "id": "6t3aKUxidIzguvRk",
+          "name": "Groq account 2"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lê o que a IA entendeu e monta a mensagem de andamento e a busca no YouTube.\nconst b = $('Pedido | montar entendimento').first().json;\nconst r = $input.first().json;\nlet e = null;\ntry { e = JSON.parse(r.choices[0].message.content); } catch (err) { e = null; }\nconst falhou = !e || typeof e !== 'object';\nif (falhou) {\n  const palavras = String(b.pedido).replace(/[“”\"]/g, ' ').split(/\\s+/).filter(w => w.length > 3).slice(0, 6).join(' ');\n  e = { resumo: String(b.pedido).slice(0, 200), tipo: b.dica || 'video', busca_youtube: palavras || 'mensagem evangélica', videos_curtos: true, redes: ['instagram', 'facebook'] };\n}\nif (b.agenda) e.redes = [b.agenda.rede];\nif (!Array.isArray(e.redes) || !e.redes.length) e.redes = ['instagram', 'facebook'];\ne.redes = e.redes.map(v => String(v).toLowerCase()).filter(v => v === 'instagram' || v === 'facebook');\nif (!e.redes.length) e.redes = ['instagram', 'facebook'];\nconst busca = String(e.busca_youtube || '').replace(/[^\\p{L}\\p{N}:\\s-]/gu, ' ').replace(/\\s+/g, ' ').trim().slice(0, 80) || 'mensagem evangélica';\nconst curto = e.videos_curtos !== false && e.tipo !== 'texto';\nconst doisAnos = new Date(Date.now() - 730 * 86400000).toISOString().replace(/\\.\\d{3}Z$/, 'Z');\nconst linhas = [];\nconst add = (rot, v) => { if (v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length)) return; linhas.push('• ' + rot + ': ' + (Array.isArray(v) ? v.join('; ') : v)); };\nadd('Pedido', e.resumo);\nadd('Tipo', e.tipo + (e.duracao_seg ? ', ' + e.duracao_seg + ' s' : ''));\nadd('Formatos', e.formatos);\nadd('Redes', e.redes.map(v => v === 'instagram' ? 'Instagram' : 'Facebook').join(' e ') + (e.legendas_separadas ? ', com legendas diferentes' : ''));\nadd('Versículo', e.referencia_biblica);\nadd('Abertura', e.abertura ? '“' + e.abertura + '”' : null);\nadd('Narração', e.narracao ? '“' + e.narracao + '”' : null);\nadd('Cenas', e.cenas);\nadd('Final', e.texto_final ? '“' + e.texto_final + '”' : null);\nadd('Também', e.outras_exigencias);\nlet andamento;\nif (b.modo === 'agenda') andamento = '';\nelse {\n  andamento = (b.modo === 'ajuste' ? 'Recebi o ajuste da prévia #' + b.refAnterior : 'Recebi o pedido') + ' às ' + b.hora + '. Entendi assim:\\n' + linhas.join('\\n');\n  if (b.citacoes.length) andamento += '\\n\\nOs ' + b.citacoes.length + ' textos entre aspas vão entrar exatamente como você escreveu.';\n  if (falhou) andamento += '\\n\\n(A IA não conseguiu ler o pedido agora; vou seguir com o seu texto como está.)';\n  andamento += '\\n\\nAgora vou buscar no YouTube vídeos parecidos: \"' + busca + '\".';\n}\nreturn [{ json: { ...b, corpo: undefined, entendimento: e, entendeuFalhou: falhou, andamento, yt: { q: busca, duracao: curto ? 'short' : 'any', desde: doisAnos } } }];\n"
+      },
+      "id": "41ccc54e-8846-467f-82ef-a6c8f058f71e",
+      "name": "Entendimento | ler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f06a8d37-40c7-4361-95bc-f862b8ba9456",
+              "leftValue": "={{ $json.andamento }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1e75adbf-831c-44e2-a307-6c06a0e91ff9",
+      "name": "Mostrar andamento? (entendi)",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1584,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat }}",
+        "text": "={{ $json.andamento }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "c1031e46-ed0c-42cc-a594-8412779b9cd4",
+      "name": "Telegram | Andamento: entendi",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1808,
+        432
+      ],
+      "webhookId": "799f576c-b877-4b4a-98eb-520607fd21fa",
+      "credentials": {
+        "telegramApi": {
+          "id": "F8Ez661ppHpbiZYy",
+          "name": "ABRASUAMENTE | Telegram exclusivo"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/youtube/v3/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "part",
+              "value": "snippet"
+            },
+            {
+              "name": "type",
+              "value": "video"
+            },
+            {
+              "name": "maxResults",
+              "value": "15"
+            },
+            {
+              "name": "q",
+              "value": "={{ $json.yt.q }}"
+            },
+            {
+              "name": "videoDuration",
+              "value": "={{ $json.yt.duracao }}"
+            },
+            {
+              "name": "publishedAfter",
+              "value": "={{ $json.yt.desde }}"
+            },
+            {
+              "name": "relevanceLanguage",
+              "value": "pt"
+            },
+            {
+              "name": "regionCode",
+              "value": "BR"
+            },
+            {
+              "name": "safeSearch",
+              "value": "strict"
+            },
+            {
+              "name": "order",
+              "value": "relevance"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "fe442d00-b1a9-4929-9295-55c3dbaf834b",
+      "name": "YouTube | buscar vídeos parecidos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1584,
+        624
+      ],
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "A8wfnepaXSxOSEsz",
+          "name": "Query Auth account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Junta os ids dos vídeos achados para pedir visualizações e duração.\nconst r = $input.first().json;\nconst itens = Array.isArray(r.items) ? r.items : [];\nconst ids = itens.map(i => i.id && i.id.videoId).filter(Boolean);\nlet erro = null;\nif (r.error) {\n  const msg = typeof r.error === 'string' ? r.error : (r.error.message || r.error.description || JSON.stringify(r.error));\n  erro = String(msg).slice(0, 300);\n}\nreturn [{ json: { ids: ids.join(',') || 'nenhum', qtd: ids.length, erro } }];\n"
+      },
+      "id": "4a01f0aa-601d-4f5c-8cb5-c2d5e00048b3",
+      "name": "YouTube | separar ids",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/youtube/v3/videos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "part",
+              "value": "snippet,statistics,contentDetails"
+            },
+            {
+              "name": "id",
+              "value": "={{ $json.ids }}"
+            },
+            {
+              "name": "maxResults",
+              "value": "15"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "8d1da87c-9e96-43c6-ada3-f33e3536c340",
+      "name": "YouTube | visualizações e duração",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2032,
+        624
+      ],
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "A8wfnepaXSxOSEsz",
+          "name": "Query Auth account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Filtra os vídeos achados, escreve o andamento e monta o pedido de criação.\nconst b = $('Entendimento | ler').first().json;\nconst sep = $('YouTube | separar ids').first().json;\nconst r = $input.first().json;\nconst e = b.entendimento;\nconst seg = (iso) => { const m = String(iso || '').match(/P(?:(\\d+)D)?T?(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?/); if (!m) return 0; return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0); };\nlet vids = (Array.isArray(r.items) ? r.items : []).map(v => {\n  const d = seg(v.contentDetails?.duration);\n  return {\n    id: v.id, titulo: v.snippet?.title || '', canal: v.snippet?.channelTitle || '',\n    publicado: String(v.snippet?.publishedAt || '').slice(0, 10),\n    views: +(v.statistics?.viewCount || 0), likes: +(v.statistics?.likeCount || 0), comentarios: +(v.statistics?.commentCount || 0),\n    duracao: d, descricao: String(v.snippet?.description || '').replace(/\\s+/g, ' ').slice(0, 160),\n    url: d && d <= 180 ? 'https://www.youtube.com/shorts/' + v.id : 'https://www.youtube.com/watch?v=' + v.id\n  };\n});\nconst total = vids.length;\nif (b.yt.duracao === 'short') { const curtos = vids.filter(v => v.duracao && v.duracao <= 180); if (curtos.length >= 3) vids = curtos; }\nconst agora = Date.now();\nvids.forEach(v => {\n  const dias = Math.max(1, (agora - Date.parse(v.publicado || '2000-01-01')) / 86400000);\n  const eng = v.views ? (v.likes + 2 * v.comentarios) / v.views : 0;\n  v.nota = Math.log10(v.views + 10) + Math.min(eng * 20, 2) + (dias < 120 ? 0.7 : dias < 365 ? 0.3 : 0);\n});\nvids.sort((a, c) => c.nota - a.nota);\nconst cand = vids.slice(0, 8);\nconst fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' mi' : n >= 1e3 ? Math.round(n / 1e3) + ' mil' : String(n);\n\nlet motivo = '';\nif (sep.erro) {\n  const m = sep.erro.toLowerCase();\n  if (m.includes('quota')) motivo = 'a cota grátis do YouTube de hoje acabou';\n  else if (m.includes('credential') || m.includes('api key') || m.includes('apikey') || m.includes('403') || m.includes('400') || m.includes('key')) motivo = 'falta configurar a chave do YouTube no n8n';\n  else motivo = 'o YouTube não respondeu (' + sep.erro.slice(0, 120) + ')';\n}\nlet andamento = '';\nif (b.modo !== 'agenda') {\n  if (motivo) andamento = 'A busca no YouTube não funcionou: ' + motivo + '. Vou criar só com o seu pedido.';\n  else if (!cand.length) andamento = 'Não achei vídeos parecidos com \"' + b.yt.q + '\". Vou criar só com o seu pedido.';\n  else andamento = 'Achei ' + total + ' vídeos parecidos; ' + cand.length + ' têm o formato do pedido (o mais visto tem ' + fmt(Math.max(...cand.map(v => v.views))) + ' visualizações). Agora vou escolher os que se encaixam e escrever o conteúdo.';\n}\n\nconst redes = e.redes;\nconst nichos = redes.map(rd => '- ' + (rd === 'instagram' ? 'Instagram ' : 'Facebook ') + b.nichos[rd].perfil + ': nicho \"' + b.nichos[rd].nicho + '\"; público: ' + b.nichos[rd].publico + '; chamada que funciona: ' + b.nichos[rd].chamada + '.').join('\\n');\nconst listaVids = cand.map(v => JSON.stringify({ id: v.id, titulo: v.titulo, canal: v.canal, views: v.views, curtidas: v.likes, comentarios: v.comentarios, duracao_s: v.duracao, publicado: v.publicado, descricao: v.descricao })).join('\\n');\nconst radar = b.modo === 'radar';\nconst sistema = [\n  'Você é o roteirista e estrategista da ABRASUAMENTE, páginas evangélicas cristãs em português do Brasil.',\n  'Objetivo das postagens: captar público, ou seja, atrair seguidores novos e contatos em cada rede.',\n  'Cada rede tem nicho e público próprios, e o texto de cada uma deve falar com aquele público:',\n  nichos,\n  'REGRAS QUE NÃO PODEM SER QUEBRADAS:',\n  '1. Faça exatamente o que o dono pediu: mesma duração, mesmos formatos, mesma abertura, mesma narração, mesmas cenas e mesmo final. Não troque nem acrescente exigências.',\n  '2. Textos entre aspas no pedido entram LITERALMENTE, sem mudar uma letra, onde ele indicou.',\n  '3. Não invente versículos nem citações; use a referência bíblica exatamente como ele deu. Quando você escolher um versículo, cite livro, capítulo e versículo corretos.',\n  '4. Referências do YouTube: escolha da lista só as que realmente se encaixam no pedido (0 a 3), pelo id. Use só como inspiração de formato, gancho, ritmo ou enquadramento. Nunca copie texto, áudio, imagem ou roteiro. Não invente vídeos.',\n  '5. Para captar público: gancho forte nos 2 primeiros segundos ou na primeira linha; uma chamada natural no fim, de acordo com o nicho de cada rede. Evite isca de engajamento (\"comente SIM\", \"compartilhe se você ama Deus\"), porque as redes diminuem o alcance disso; prefira uma pergunta verdadeira ou um convite para seguir.',\n  '6. Sem promessas de cura ou prosperidade, sem música com direitos autorais (descreva só o estilo), sem logotipo de terceiros.'\n].join('\\n');\nconst formatoSaida = radar\n  ? 'Responda só com JSON: {\"referencias\":[{\"id\":\"...\",\"por_que_funciona\":\"...\",\"o_que_aproveitar\":\"...\"}],\"padroes\":[\"o que se repete nos vídeos que vão bem\"],\"ideias\":[{\"rede\":\"instagram|facebook\",\"ideia\":\"...\",\"gancho\":\"primeira frase\"}]} com 3 ideias por rede pedida.'\n  : 'Responda só com JSON: {\"titulo\":\"...\",\"referencias\":[{\"id\":\"...\",\"por_que_encaixa\":\"...\",\"o_que_aproveitar\":\"...\"}],\"roteiro\":[{\"tempo\":\"0-3 s\",\"cena\":\"o que aparece\",\"texto_na_tela\":\"...\",\"narracao\":\"...\"}],\"texto_final\":\"...\",\"referencia_biblica\":\"...\",\"trilha\":\"estilo de música sugerido\",\"prompt_visual\":\"descrição em português para gerar as imagens ou cenas numa ferramenta de IA\",\"formatos\":[{\"formato\":\"Reels 9:16\",\"ajuste\":\"...\"}],\"redes\":{' + redes.map(rd => '\"' + rd + '\":{\"gancho\":\"...\",\"legenda\":\"...\",\"chamada\":\"...\",\"hashtags\":[\"...\"]}').join(',') + '},\"checagem\":[\"como cada exigência do pedido foi cumprida\"]}. Para imagem, o roteiro descreve a arte (camadas, texto e posição) em vez de tempos. Legendas de redes diferentes têm de ser diferentes de verdade, cada uma no nicho da sua rede.';\nlet usuario = (b.modo === 'ajuste' ? 'PEDIDO ORIGINAL:\\n' + b.pedido + '\\n\\nAJUSTE QUE ELE PEDIU AGORA (manda sobre o original):\\n' + b.ajuste : 'PEDIDO DO DONO:\\n' + b.pedido)\n  + '\\n\\nCOMO O PEDIDO FOI ENTENDIDO:\\n' + JSON.stringify(e)\n  + (b.citacoes.length ? '\\n\\nTEXTOS ENTRE ASPAS (literais):\\n' + b.citacoes.map(c => '- ' + c).join('\\n') : '')\n  + '\\n\\nVÍDEOS PARECIDOS DO YOUTUBE (busca \"' + b.yt.q + '\"):\\n' + (listaVids || '(nenhum)')\n  + '\\n\\n' + formatoSaida;\nconst corpo = {\n  model: 'openai/gpt-oss-120b', temperature: 0.6, reasoning_effort: 'low', max_completion_tokens: 3500,\n  response_format: { type: 'json_object' },\n  messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }]\n};\nreturn [{ json: { andamento, candidatos: cand, totalAchados: total, motivoBusca: motivo, corpo } }];\n"
+      },
+      "id": "bfc210b5-6c01-4126-ba17-8a3966927acd",
+      "name": "Referências | filtrar e montar criação",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "df97eb2b-4f62-4163-b8ad-5cc066eca48d",
+              "leftValue": "={{ $json.andamento }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "812b3936-b536-4e30-9e6c-37b92480bcb8",
+      "name": "Mostrar andamento? (pesquisa)",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        2464,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Entendimento | ler').first().json.chat }}",
+        "text": "={{ $json.andamento }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "aaaba099-2086-4af6-a29f-42e760882397",
+      "name": "Telegram | Andamento: pesquisa",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2688,
+        432
+      ],
+      "webhookId": "0236be5a-e325-4ba8-baee-af43096f3b7f",
+      "credentials": {
+        "telegramApi": {
+          "id": "F8Ez661ppHpbiZYy",
+          "name": "ABRASUAMENTE | Telegram exclusivo"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "groqApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.corpo) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "c259395a-006e-4c5f-87fd-2684e3a56ae2",
+      "name": "Groq | criar conteúdo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2464,
+        624
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "groqApi": {
+          "id": "6t3aKUxidIzguvRk",
+          "name": "Groq account 2"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Monta a prévia, guarda para aprovação e divide em partes para o Telegram. Nada é publicado.\nconst b = $('Entendimento | ler').first().json;\nconst ref = $('Referências | filtrar e montar criação').first().json;\nconst r = $input.first().json;\nconst e = b.entendimento;\nconst store = $getWorkflowStaticData('global');\nconst drafts = store.abrDrafts ?? (store.abrDrafts = {});\nconst now = Date.now();\nconst levou = Math.max(1, Math.round((now - b.inicio) / 1000));\nconst tempo = levou < 90 ? levou + ' s' : Math.round(levou / 60) + ' min';\nconst out = (texto) => {\n  const partes = []; let p = '';\n  for (const linha of texto.split('\\n')) {\n    let l = linha;\n    while (l.length > 3400) { if (p) { partes.push(p); p = ''; } partes.push(l.slice(0, 3400)); l = l.slice(3400); }\n    if ((p + '\\n' + l).length > 3400) { partes.push(p); p = l; } else p = p ? p + '\\n' + l : l;\n  }\n  if (p) partes.push(p);\n  return partes.map((t, i) => ({ json: { chat_id: b.chat, text: partes.length > 1 ? '(' + (i + 1) + '/' + partes.length + ')\\n' + t : t, ref: idRef } }));\n};\nlet idRef = null;\nlet c = null;\ntry { c = JSON.parse(r.choices[0].message.content); } catch (err) { c = null; }\nif (!c || typeof c !== 'object') {\n  const m = JSON.stringify(r.error || r).toLowerCase();\n  const motivo = m.includes('rate') || m.includes('429') || m.includes('limit') ? 'o limite grátis da IA (Groq) foi atingido por agora' : 'a IA não respondeu direito';\n  const quem = b.agenda ? 'A postagem agendada do ' + (b.agenda.rede === 'instagram' ? 'Instagram' : 'Facebook') + ' das ' + b.agenda.h + ' (' + b.agenda.tema + ') não foi criada' : 'Não consegui escrever o conteúdo';\n  return out(quem + ': ' + motivo + '. Nada foi publicado. ' + (b.agenda ? 'A próxima da agenda segue normal.' : 'Tente de novo em alguns minutos.'));\n}\nconst porId = Object.fromEntries((ref.candidatos || []).map(v => [v.id, v]));\nconst fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' mi' : n >= 1e3 ? Math.round(n / 1e3) + ' mil' : String(n);\nconst dur = (s) => s ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : '';\nconst refs = (Array.isArray(c.referencias) ? c.referencias : []).filter(x => x && porId[x.id]).slice(0, 3);\nconst L = [];\nidRef = String($execution.id) + '-' + now.toString(36);\nif (!/^[a-z0-9-]+$/.test(idRef)) throw new Error('ID de prévia inválido');\nL.push('Abrasuamente | Prévia #' + idRef);\nif (b.agenda) L.push('Postagem agendada do ' + (b.agenda.rede === 'instagram' ? 'Instagram' : 'Facebook') + ' ' + b.agenda.n + '/9 · programada para ' + b.agenda.h + ' · ' + b.agenda.tema);\nL.push((b.modo === 'radar' ? 'Radar: ' : 'Pedido: ') + (e.resumo || b.pedido).toString().slice(0, 300));\nif (b.modo === 'ajuste') L.push('Ajuste aplicado: ' + b.ajuste);\nL.push('');\n\nconst nomeRede = (rd) => rd === 'instagram' ? 'Instagram' : 'Facebook';\nif (b.modo === 'radar') {\n  if (Array.isArray(c.padroes) && c.padroes.length) { L.push('📈 O que está funcionando:'); c.padroes.slice(0, 6).forEach(p => L.push('• ' + p)); L.push(''); }\n  if (Array.isArray(c.ideias) && c.ideias.length) { L.push('💡 Ideias de pauta:'); c.ideias.slice(0, 8).forEach((it, i) => L.push((i + 1) + '. ' + nomeRede(String(it.rede).toLowerCase()) + ': ' + it.ideia + (it.gancho ? '\\n   Gancho: “' + it.gancho + '”' : ''))); L.push(''); }\n} else {\n  if (c.titulo) L.push('🎬 ' + c.titulo);\n  const rot = Array.isArray(c.roteiro) ? c.roteiro : [];\n  if (rot.length) {\n    L.push(e.tipo === 'imagem' ? 'Arte:' : 'Roteiro' + (e.duracao_seg ? ' (' + e.duracao_seg + ' s)' : '') + ':');\n    rot.forEach(s => {\n      L.push('▸ ' + (s.tempo ? s.tempo + ' · ' : '') + (s.cena || ''));\n      if (s.texto_na_tela) L.push('   Tela: “' + s.texto_na_tela + '”');\n      if (s.narracao) L.push('   Narração: “' + s.narracao + '”');\n    });\n  }\n  if (c.texto_final) L.push('Final: “' + c.texto_final + '”');\n  if (c.referencia_biblica) L.push('Versículo: ' + c.referencia_biblica);\n  if (c.trilha) L.push('Trilha: ' + c.trilha);\n  if (Array.isArray(c.formatos) && c.formatos.length) L.push('Formatos: ' + c.formatos.map(f => f.formato + (f.ajuste ? ' (' + f.ajuste + ')' : '')).join(' · '));\n  L.push('');\n  const redes = c.redes && typeof c.redes === 'object' ? c.redes : {};\n  for (const rd of e.redes) {\n    const x = redes[rd]; if (!x) continue;\n    L.push('📱 ' + nomeRede(rd) + ' (' + b.nichos[rd].perfil + ')');\n    if (x.gancho) L.push('Gancho: “' + x.gancho + '”');\n    if (x.legenda) L.push('Legenda:\\n' + x.legenda);\n    if (x.chamada && !String(x.legenda || '').includes(x.chamada)) L.push('Chamada: ' + x.chamada);\n    if (Array.isArray(x.hashtags) && x.hashtags.length) L.push(x.hashtags.map(h => (String(h).startsWith('#') ? h : '#' + h)).join(' '));\n    L.push('');\n  }\n  if (c.prompt_visual) { L.push('🎨 Prompt para gerar as imagens/cenas:\\n' + c.prompt_visual); L.push(''); }\n}\nif (refs.length) {\n  L.push('🔎 Vídeos parecidos que se encaixam (só inspiração, nada copiado):');\n  refs.forEach((x, i) => { const v = porId[x.id]; L.push((i + 1) + '. ' + v.titulo + ' · ' + v.canal + ' · ' + fmt(v.views) + ' visualizações' + (v.duracao ? ' · ' + dur(v.duracao) : '') + '\\n   ' + v.url + '\\n   Aproveitar: ' + (x.o_que_aproveitar || x.por_que_encaixa || x.por_que_funciona || '')); });\n} else if (ref.motivoBusca) L.push('🔎 Sem referências do YouTube: ' + ref.motivoBusca + '.');\nelse L.push('🔎 Nenhum vídeo achado se encaixou no pedido; criei só com o seu texto.');\nL.push('');\nif (b.modo !== 'radar') {\n  const tudo = JSON.stringify(c).normalize('NFC');\n  const faltou = (b.citacoes || []).filter(q => !tudo.includes(q.normalize('NFC')));\n  if (faltou.length) L.push('⚠️ Confira: não achei no roteiro, exatamente como você escreveu: ' + faltou.map(q => '“' + q + '”').join('; '));\n  if (Array.isArray(c.checagem) && c.checagem.length) { L.push('✅ Conferido:'); c.checagem.slice(0, 8).forEach(x => L.push('• ' + x)); }\n  if (e.tipo === 'video' || /mp4|vídeo|video/i.test(b.pedido)) L.push('Ainda não gero o arquivo MP4: a prévia traz roteiro, textos e prompt para você gravar ou gerar o vídeo.');\n}\n// Guarda para aprovar, pedir ajuste e não repetir versículos na agenda.\ndrafts[idRef] = { chat: b.chat, status: b.modo === 'radar' ? 'radar' : 'pending', pedido: b.pedido, dica: b.dica || '', modo: b.modo, resumo: String((c.titulo || '') + ' | ' + (e.resumo || '')).slice(0, 400), agenda: b.agenda || null, until: now + 7 * 86400000 };\nif (b.modo === 'ajuste' && drafts[b.refAnterior]?.status === 'adjust') drafts[b.refAnterior].status = 'superseded';\nif (b.agenda && c.referencia_biblica) {\n  const vs = store.agendaVersiculos ?? (store.agendaVersiculos = {});\n  const k = b.agenda.rede + '|' + b.agenda.tema;\n  vs[k] = [String(c.referencia_biblica).slice(0, 40), ...(vs[k] || []).filter(v => v !== c.referencia_biblica)].slice(0, 20);\n}\nL.push('Levou ' + tempo + '.');\nconst res = out(L.join('\\n'));\nif (b.modo === 'radar') res.forEach(i => { i.json.ref = null; });\nreturn res;\n"
+      },
+      "id": "e96571d2-67e3-4c21-8c56-802a0b5b4314",
+      "name": "Prévia | montar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2688,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b928e2cd-6aca-4d76-965a-6d7eec31d531",
+      "name": "Telegram | Enviar prévia",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2912,
+        624
+      ],
+      "webhookId": "31a5c849-a199-4a72-a7a6-d18ea4caaf83",
+      "credentials": {
+        "telegramApi": {
+          "id": "F8Ez661ppHpbiZYy",
+          "name": "ABRASUAMENTE | Telegram exclusivo"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Última mensagem, com os botões de aprovar ou pedir ajuste.\nconst p = $('Prévia | montar').first().json;\nif (!p.ref) return [];\nreturn [{ json: { chat_id: p.chat_id, text: 'Abrasuamente | Prévia #' + p.ref + '\\nAprove ou peça ajuste. Nada foi publicado.' } }];\n"
+      },
+      "id": "f72efa14-0b43-44ad-8c39-073c0a21ad81",
+      "name": "Prévia | botões",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        624
+      ],
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "✅ Aprovar",
+                    "additionalFields": {
+                      "callback_data": "ab:approve"
+                    }
+                  },
+                  {
+                    "text": "🔴 Pedir ajuste",
+                    "additionalFields": {
+                      "callback_data": "ab:adjust"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "425a0e6e-63b3-4ea4-a5d0-950eaca4b30f",
+      "name": "Telegram | Aprovar ou ajustar",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3344,
+        624
+      ],
+      "webhookId": "08cdd52c-5520-4aeb-a945-39475ea7c5b8",
+      "credentials": {
+        "telegramApi": {
+          "id": "F8Ez661ppHpbiZYy",
+          "name": "ABRASUAMENTE | Telegram exclusivo"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## Como ligar este fluxo\n1. Crie a credencial **ABRASUAMENTE | YouTube** (tipo Query Auth, Name = key, Value = sua chave grátis da YouTube Data API v3) e escolha ela nos 2 nós do YouTube.\n2. Confira se os nós do Telegram usam a mesma credencial do fluxo antigo.\n3. Desative o fluxo antigo e ative este (um bot só atende um fluxo por vez).\n\nNicho de cada rede: nó **Pedido | montar entendimento**. Horários e temas da agenda: nó **Agenda | escolher postagem** e o gatilho de horários.\nNada aqui publica nas redes.",
+        "height": 300,
+        "width": 520
+      },
+      "id": "d962369c-421d-463b-87c8-ac654e061c2b",
+      "name": "Como ligar",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Telegram | Bot exclusivo Abrasuamente": {
+      "main": [
+        [
+          {
+            "node": "Entender mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Teste manual (exemplo Ester 4:14)": {
+      "main": [
+        [
+          {
+            "node": "Exemplo de pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Exemplo de pedido": {
+      "main": [
+        [
+          {
+            "node": "Entender mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agenda | 18 horários (prévia 1h antes)": {
+      "main": [
+        [
+          {
+            "node": "Agenda | escolher postagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agenda | escolher postagem": {
+      "main": [
+        [
+          {
+            "node": "Pedido | montar entendimento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido | montar entendimento": {
+      "main": [
+        [
+          {
+            "node": "Groq | entender pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq | entender pedido": {
+      "main": [
+        [
+          {
+            "node": "Entendimento | ler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entendimento | ler": {
+      "main": [
+        [
+          {
+            "node": "Mostrar andamento? (entendi)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "YouTube | buscar vídeos parecidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mostrar andamento? (entendi)": {
+      "main": [
+        [
+          {
+            "node": "Telegram | Andamento: entendi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "YouTube | buscar vídeos parecidos": {
+      "main": [
+        [
+          {
+            "node": "YouTube | separar ids",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "YouTube | separar ids": {
+      "main": [
+        [
+          {
+            "node": "YouTube | visualizações e duração",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "YouTube | visualizações e duração": {
+      "main": [
+        [
+          {
+            "node": "Referências | filtrar e montar criação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Referências | filtrar e montar criação": {
+      "main": [
+        [
+          {
+            "node": "Mostrar andamento? (pesquisa)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Groq | criar conteúdo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mostrar andamento? (pesquisa)": {
+      "main": [
+        [
+          {
+            "node": "Telegram | Andamento: pesquisa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq | criar conteúdo": {
+      "main": [
+        [
+          {
+            "node": "Prévia | montar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prévia | montar": {
+      "main": [
+        [
+          {
+            "node": "Telegram | Enviar prévia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram | Enviar prévia": {
+      "main": [
+        [
+          {
+            "node": "Prévia | botões",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prévia | botões": {
+      "main": [
+        [
+          {
+            "node": "Telegram | Aprovar ou ajustar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resposta rápida": {
+      "main": [
+        [
+          {
+            "node": "Telegram | Enviar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É pedido de conteúdo?": {
+      "main": [
+        [
+          {
+            "node": "Pedido | montar entendimento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resposta rápida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entender mensagem": {
+      "main": [
+        [
+          {
+            "node": "É pedido de conteúdo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "meta": {
+    "n8nId": "LEUZE9unrkJq0Z6h",
+    "createdAt": "2026-12-17T21:18:58.883Z",
+    "updatedAt": "2026-12-18T12:37:13.396Z"
+  }
+}
