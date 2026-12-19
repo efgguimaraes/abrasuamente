@@ -1,0 +1,154 @@
+{
+  "name": "ABRASUAMENTE | Conferir chave da Meta (manual, não publica)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Iniciar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        48
+      ],
+      "id": "48b8f9a4-c92c-41fb-b011-9084bbe88454"
+    },
+    {
+      "parameters": {
+        "url": "https://graph.facebook.com/v27.0/me?fields=id,name",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "options": {}
+      },
+      "name": "Meta | quem é a chave",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        48
+      ],
+      "id": "8373a8a1-4ebf-4424-ae8d-ae70ea8c343c",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "gYXvYxMzpgG9LkRt",
+          "name": "ABRASUAMENTE | Meta"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://graph.facebook.com/v27.0/520839464607231?fields=id,name,access_token,instagram_business_account{id,username}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "options": {}
+      },
+      "name": "Meta | conferir Página",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        48
+      ],
+      "id": "0c7932d1-a202-4417-9673-b4b4c082f615",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "gYXvYxMzpgG9LkRt",
+          "name": "ABRASUAMENTE | Meta"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://graph.facebook.com/v27.0/17841449862830790?fields=id,username",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "options": {}
+      },
+      "name": "Instagram | conferir conta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        48
+      ],
+      "id": "840a2adb-2f89-47b4-9735-d48b5d87a6a6",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "gYXvYxMzpgG9LkRt",
+          "name": "ABRASUAMENTE | Meta"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const eu = $('Meta | quem é a chave').first().json;\nconst p = $('Meta | conferir Página').first().json;\nconst ig = $('Instagram | conferir conta').first().json;\nreturn [{ json: {\n  chave_e_da_pagina: eu.id === '520839464607231',\n  nome_da_chave: eu.name || (eu.error && eu.error.message) || null,\n  pagina_libera_chave_para_publicar: !!p.access_token,\n  pagina_erro: p.error ? p.error.message : null,\n  instagram_da_pagina: p.instagram_business_account ? p.instagram_business_account.username : null,\n  instagram_conta: ig.username || null,\n  instagram_erro: ig.error ? ig.error.message : null\n} }];"
+      },
+      "name": "Resultado (sem chave)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        48
+      ],
+      "id": "7f2a289e-34ee-47ca-9d3c-9a3b327e5f91"
+    }
+  ],
+  "connections": {
+    "Iniciar": {
+      "main": [
+        [
+          {
+            "node": "Meta | quem é a chave",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meta | quem é a chave": {
+      "main": [
+        [
+          {
+            "node": "Meta | conferir Página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meta | conferir Página": {
+      "main": [
+        [
+          {
+            "node": "Instagram | conferir conta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instagram | conferir conta": {
+      "main": [
+        [
+          {
+            "node": "Resultado (sem chave)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "meta": {
+    "n8nId": "iKrF13pgrh94Rjq8",
+    "createdAt": "2026-12-19T18:55:52.298Z",
+    "updatedAt": "2026-12-19T18:55:52.298Z"
+  }
+}
