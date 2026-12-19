@@ -30,6 +30,38 @@ function run(cmd, args, timeoutMs) {
   });
 }
 
+// Divide o texto em frases (para a voz de reserva marcar o tempo de cada uma).
+function dividirFrases(texto) {
+  return String(texto || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).filter(Boolean);
+}
+
+// Voz de reserva: Piper, aqui no servidor. Devolve o arquivo e os tempos das palavras.
+async function vozReserva(texto, dir) {
+  const frasesTxt = dividirFrases(texto);
+  if (!frasesTxt.length) return null;
+  const arq = path.join(dir, 'piper.wav');
+  const out = await new Promise((resolve, reject) => {
+    const p = spawn(process.env.PIPER_PYTHON || 'python3', [path.join(__dirname, 'piper_voz.py'), arq], { stdio: ['pipe', 'pipe', 'pipe'] });
+    let o = '', e = '';
+    p.stdout.on('data', (d) => { o += d; }); p.stderr.on('data', (d) => { e += d; });
+    const t = setTimeout(() => { p.kill('SIGKILL'); reject(new Error('voz de reserva demorou demais')); }, 90000);
+    p.on('close', (c) => { clearTimeout(t); c === 0 ? resolve(o) : reject(new Error('voz de reserva falhou: ' + e.slice(-300))); });
+    p.stdin.end(JSON.stringify({ frases: frasesTxt }));
+  });
+  const tempos = (JSON.parse(out.trim().split('\n').pop()).tempos) || [];
+  if (!tempos.length || !fs.existsSync(arq)) return null;
+  const palavras = [];
+  frasesTxt.forEach((f, i) => {
+    const tp = tempos[i]; if (!tp) return;
+    const ws = f.split(' ').filter(Boolean);
+    const pesos = ws.map((w) => w.length + 2);
+    const soma = pesos.reduce((a, b) => a + b, 0);
+    let acc = 0;
+    ws.forEach((w, k) => { palavras.push({ t: w, ini: tp.ini + (tp.fim - tp.ini) * acc / soma }); acc += pesos[k]; });
+  });
+  return { arq, palavras };
+}
+
 async function duracao(arq) {
   const s = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', arq], 20000);
   return parseFloat(s) || 0;
@@ -104,13 +136,23 @@ function temposPalavras(palavrasIn, texto, durFala) {
 async function renderizar(pedido) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'abr-'));
   try {
-    let durFala = 0, temVoz = false;
-    const voz = path.join(dir, 'voz.mp3');
+    let durFala = 0, temVoz = false, fonteVoz = 'nenhuma', palIn = pedido.palavras, erroReserva = '';
+    let voz = path.join(dir, 'voz.audio');
     if (pedido.audio_b64) {
-      fs.writeFileSync(voz, Buffer.from(pedido.audio_b64, 'base64'));
-      durFala = await duracao(voz); temVoz = durFala > 0.3;
+      try {
+        fs.writeFileSync(voz, Buffer.from(pedido.audio_b64, 'base64'));
+        durFala = await duracao(voz); temVoz = durFala > 0.3;
+        if (temVoz) fonteVoz = pedido.fonte_voz || 'principal';
+      } catch (e) { temVoz = false; }
     }
-    const palavras = temposPalavras(pedido.palavras, pedido.texto, temVoz ? durFala : 0);
+    // Se a voz principal não veio ou não serviu, entra a voz de reserva (Piper).
+    if (!temVoz && pedido.voz_reserva !== false && pedido.texto) {
+      try {
+        const r = await vozReserva(pedido.texto, dir);
+        if (r) { voz = r.arq; palIn = r.palavras; durFala = await duracao(voz); temVoz = durFala > 0.3; if (temVoz) fonteVoz = 'piper'; }
+      } catch (e) { erroReserva = String(e.message || e).slice(0, 200); }
+    }
+    const palavras = temposPalavras(palIn, pedido.texto, temVoz ? durFala : 0);
     const ultima = palavras.length ? palavras[palavras.length - 1].ini + 1.0 : 0;
     let total = Math.max(temVoz ? durFala + ATRASO + 1.2 : 0, ultima + 1.2, 6);
     total = Math.min(MAX_SEG, Math.round(total * 100) / 100);
@@ -144,7 +186,7 @@ async function renderizar(pedido) {
       '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-ac', '2', '-t', String(total), '-movflags', '+faststart', saida);
     await run('ffmpeg', args, 170000);
     const buf = fs.readFileSync(saida);
-    return { mp4: buf, duracao: total, temVoz, palavras: palavras.length };
+    return { mp4: buf, duracao: total, temVoz, fonteVoz, erroReserva, palavras: palavras.length };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

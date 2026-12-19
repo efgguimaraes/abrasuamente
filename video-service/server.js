@@ -19,7 +19,7 @@ http.createServer((req, res) => {
     try { pedido = JSON.parse(Buffer.concat(partes).toString('utf8')); } catch (e) { res.writeHead(400, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ erro: 'JSON inválido' })); }
     const t0 = Date.now();
     fila = fila.then(() => renderizar(pedido)).then((r) => {
-      res.writeHead(200, { 'content-type': 'video/mp4', 'content-length': r.mp4.length, 'x-duracao': String(r.duracao), 'x-voz': r.temVoz ? '1' : '0', 'x-tempo-ms': String(Date.now() - t0) });
+      res.writeHead(200, { 'content-type': 'video/mp4', 'content-length': r.mp4.length, 'x-duracao': String(r.duracao), 'x-voz': r.fonteVoz, 'x-erro-reserva': encodeURIComponent(r.erroReserva || ''), 'x-tempo-ms': String(Date.now() - t0) });
       res.end(r.mp4);
     }, (e) => {
       res.writeHead(500, { 'content-type': 'application/json' });
