@@ -1,0 +1,193 @@
+{
+  "name": "ABRASUAMENTE | Marketing | Feed e Reels | Prévia",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Teste manual sem publicar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "af47d7d2-e74d-4a66-9640-cf22e1ebe352"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "name": "Telegram | Bot exclusivo Abrasuamente",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -208,
+        224
+      ],
+      "id": "b3ae6867-da37-4616-a1f0-3cbf29bc0158",
+      "webhookId": "c46d0d0a-5316-4c1d-8b0c-1c8dc1648793",
+      "credentials": {
+        "telegramApi": {
+          "id": "F8Ez661ppHpbiZYy",
+          "name": "ABRASUAMENTE | Telegram exclusivo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const u=$input.first().json;const CHAT='756796238';const OWNER='756796238';const q=u.callback_query;const m=q?q.message:u.message;const f=q?q.from:m?.from;if(!m||m.chat?.type!=='private'||String(m.chat.id)!==CHAT||!f||String(f.id)!==OWNER||f.is_bot)return [];if(q){const ref=String(m.text||'').match(/^Abrasuamente \\| Prévia #([a-z0-9-]+)$/m)?.[1];if(!ref||!['ab:approve','ab:adjust'].includes(q.data))return [];return [{json:{telegram_chat:CHAT,decisao:q.data.slice(3),ref}}];}if(typeof m.text!=='string')return [];let t=m.text.trim();if(!/^\\/(imagem|video|vídeo|lote|radar|ajuste)(?:\\s|$)/i.test(t))t='/ajuda';return [{json:{comando:t,telegram_chat:CHAT}}];"
+      },
+      "name": "Restringir chat e usuário autorizados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        224
+      ],
+      "id": "0f3b6b66-ef47-44c8-94ea-21dcc9611948"
+    },
+    {
+      "parameters": {
+        "jsCode": "const x=$input.first().json; if(x.decisao)return [{json:x}];let note='';let refAnterior='';let raw=String(x.Comando||x.comando||('/lote '+('Reflexão evangélica sobre fé e esperança. '.repeat(9)))).trim(); if(/^\\/ajuste(?:\\s|$)/i.test(raw)){const adj=raw.match(/^\\/ajuste\\s+([a-z0-9-]+)\\s+([\\s\\S]+)$/i);const d=adj&&$getWorkflowStaticData('global').abrDrafts?.[adj[1]];if(!d||d.chat!==x.telegram_chat||d.status!=='adjust'||d.until<Date.now())return [{json:{telegram_chat:x.telegram_chat,aviso:'Use /ajuste CÓDIGO e diga o que quer mudar em uma prévia marcada para ajuste.'}}];note=adj[2].trim();refAnterior=adj[1];raw='/'+d.comando+' '+d.tema;} const cmd=raw.match(/^\\/(imagem|video|vídeo|lote|radar|ajuda)(?:\\s+([\\s\\S]+))?$/i); if(!cmd) throw new Error('Use /imagem TEMA, /video TEMA, /lote TEMA ou /ajuda.'); const tipo=cmd[1].toLowerCase().replace('í','i'); if(tipo==='ajuda') return [{json:{marca:'Abrasuamente',telegram_chat:x.telegram_chat||null,comandos:['/imagem TEMA','/video TEMA','/lote TEMA','/radar TEMA'],uso:'imagem para Feed; vídeo para Feed e Reels; lote prepara os dois. Nada é publicado por este fluxo.'}}]; const tema=String(cmd[2]||'').trim(); if(!tema)throw new Error('Informe o tema depois do comando.'); if(tipo==='radar') return [{json:{marca:'Abrasuamente',telegram_chat:x.telegram_chat||null,comandos:['Instagram: priorize potencial de conversão em seguidores. Compare visitas ao perfil e seguidores por mil pessoas alcançadas quando disponíveis. Observe salvamentos e compartilhamentos.','Facebook: priorize compartilhamentos e retenção. Compare com vídeos recentes de duração semelhante.','Selecione referências evangélicas recentes e registre fonte, data e sinais observáveis. Não invente métricas e não trate views como garantia. Use só o gancho ou formato como inspiração; escreva roteiro original.'],uso:'Tema: '+tema+'. Este comando entrega critérios. A coleta automática de tendências ainda não está conectada.'}}]; const varios=tipo==='lote'; const ig='@abrasuamente_01'; const fb='https://www.facebook.com/abrasuamente01/'; const base=(note?'Ajuste solicitado para esta versão: '+note+'. ':'')+'Abrasuamente | Mensagens para sua vida. Tema: '+tema+'. Conteúdo evangélico cristão: fé, oração, esperança, gratidão e encorajamento. Tom humano, pastoral, respeitoso e original, português do Brasil. Use palavras simples e legendas curtas; trate referências bíblicas com precisão, não invente versículos. Não usar logotipo ou identidade da Peniel, conteúdo de terceiros sem licença, citações atribuídas sem fonte, promessas terapêuticas ou engajamento enganoso.'; const img=base+' Criar arte autoral 4:5, 1080x1350, com composição limpa, contraste alto e espaço para uma frase curta; sem texto rasterizado, adicionar texto revisado na edição. Produzir texto alternativo.'; const vid=base+' Criar vídeo autoral de 12 a 20 s. Gancho nos primeiros 2 s, uma reflexão de fé e uma ideia prática. Uma frase por tela, poucas palavras, encerramento com pergunta natural. Usar áudio original ou licenciado e legendas revisadas. Reels: 9:16, 1080x1920, texto na área segura; Feed: preparar também um recorte 4:5, 1080x1350.'; const rf=(pl,perfil,canal,formato,prompt,legenda)=>({plataforma:pl,perfil,canal,formato,prompt,orientacao_legenda:legenda,midia:'A GERAR OU ANEXAR',status:'AGUARDA APROVAÇÃO'}); const alvos=[]; if(tipo==='imagem'||varios){alvos.push(rf('Facebook',fb,'Feed','Imagem 4:5',img,'Abra com uma situação do cotidiano e termine com uma pergunta que convide a conversar.'),rf('Instagram',ig,'Feed','Imagem 4:5',img,'Use uma primeira linha curta e termine com um convite natural para salvar.'));} if(tipo==='video'||varios){alvos.push(rf('Facebook',fb,'Reels','Vídeo 9:16',vid,'Contexto e pergunta curta.'),rf('Instagram',ig,'Reels','Vídeo 9:16',vid,'Gancho de uma linha e um convite a compartilhar se fizer sentido.'),rf('Facebook',fb,'Feed','Vídeo 4:5',vid,'Uma reflexão prática e uma pergunta direta.'),rf('Instagram',ig,'Feed','Vídeo 4:5',vid,'Legenda curta com uma ideia para experimentar hoje.'));} return [{json:{marca:'Abrasuamente',telegram_chat:x.telegram_chat||null,tema,nota:note,referencia_anterior:refAnterior,comando:tipo,revisao:'Pendência: gerar/anexar mídia original, revisar legendas e aprovar cada destino. Este fluxo não publica.',publicacao_autorizada:false,alvos}}];"
+      },
+      "name": "Especialista editorial | Abrasuamente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        112
+      ],
+      "id": "d9adb8c1-8807-4e44-86da-76ee63a16b2d"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d=$input.first().json;if(!d.telegram_chat)return [];const store=$getWorkflowStaticData('global');const drafts=store.abrDrafts??(store.abrDrafts={});const now=Date.now();for(const k of Object.keys(drafts))if(drafts[k].until<now)delete drafts[k];const send=(text,abr_buttons=false)=>{const head=text.split('\\n',1)[0];const chunks=[];let part='';for(const ch of text){if(part.length+ch.length>3500){chunks.push(part);part='';}part+=ch;}if(part)chunks.push(part);return chunks.map((body,i)=>({json:{chat_id:d.telegram_chat,text:chunks.length===1?body:(i&&abr_buttons?head+'\\n':'')+'Parte '+(i+1)+'/'+chunks.length+'\\n'+body,abr_buttons}}));};if(d.decisao){const z=drafts[d.ref];if(!z||z.chat!==d.telegram_chat)return send('Essa prévia expirou. Envie um novo /lote para gerar outra.');if(z.status!=='pending')return send('A prévia #'+d.ref+' já foi analisada. Nenhuma publicação foi feita.');if(d.decisao==='approve'){z.status='approved';return send('✅ Prévia #'+d.ref+' aprovada. A publicação ainda não está conectada; nada foi publicado.');}if(d.decisao==='adjust'){z.status='adjust';return send('🔴 Ajuste solicitado para #'+d.ref+'. Envie /ajuste '+d.ref+' seguido do que você quer mudar.');}return [];}if(d.aviso)return send(d.aviso);if(!d.alvos)return send('Abrasuamente | Telegram\\n\\n'+(d.comandos||[]).join('\\n')+'\\n\\n'+(d.uso||''));const id=String($execution.id)+'-'+now.toString(36);if(!/^[a-z0-9-]+$/.test(id))throw Error('ID de prévia inválido');if(d.referencia_anterior&&drafts[d.referencia_anterior]?.status==='adjust')drafts[d.referencia_anterior].status='superseded';drafts[id]={chat:d.telegram_chat,status:'pending',tema:d.tema,comando:d.comando,nota:d.nota||'',until:now+7*86400000};const formatos=d.alvos.map(a=>'• '+a.plataforma+' / '+a.canal+' — '+a.formato+'\\n'+a.orientacao_legenda).join('\\n');const prompts=[...new Set(d.alvos.map(a=>a.prompt))].join('\\n\\n');return send('Abrasuamente | Prévia #'+id+'\\nTema: '+d.tema+'\\n\\n'+formatos+'\\n\\n'+prompts+'\\n\\nAprove ou peça ajuste. Nenhuma publicação foi feita.',true);"
+      },
+      "name": "Preparar resposta para Telegram",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        112
+      ],
+      "id": "0fc115b6-0ce1-4d02-81b5-22726ef62214"
+    },
+    {
+      "parameters": {
+        "chatId": "={{$json.chat_id}}",
+        "text": "={{$json.text}}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "✅ Aprovar",
+                    "additionalFields": {
+                      "callback_data": "ab:approve"
+                    }
+                  },
+                  {
+                    "text": "🔴 Pedir ajuste",
+                    "additionalFields": {
+                      "callback_data": "ab:adjust"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Telegram | Enviar prévia",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        112
+      ],
+      "id": "93c8eddd-f009-4d73-b855-ed0a05dcb1da",
+      "webhookId": "d33d9c13-4812-4449-a6c4-fb74e1d59e45",
+      "credentials": {
+        "telegramApi": {
+          "id": "F8Ez661ppHpbiZYy",
+          "name": "ABRASUAMENTE | Telegram exclusivo"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Teste manual sem publicar": {
+      "main": [
+        [
+          {
+            "node": "Especialista editorial | Abrasuamente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram | Bot exclusivo Abrasuamente": {
+      "main": [
+        [
+          {
+            "node": "Restringir chat e usuário autorizados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restringir chat e usuário autorizados": {
+      "main": [
+        [
+          {
+            "node": "Especialista editorial | Abrasuamente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Especialista editorial | Abrasuamente": {
+      "main": [
+        [
+          {
+            "node": "Preparar resposta para Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar resposta para Telegram": {
+      "main": [
+        [
+          {
+            "node": "Telegram | Enviar prévia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "meta": {
+    "n8nId": "vu22WA7V6MHXcRo0",
+    "createdAt": "2026-12-09T00:31:36.653Z",
+    "updatedAt": "2026-12-17T22:27:52.132Z"
+  }
+}
