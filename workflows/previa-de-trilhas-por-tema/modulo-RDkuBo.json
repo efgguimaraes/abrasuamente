@@ -1,0 +1,54 @@
+{
+  "name": "ABRASUAMENTE | Prévia de trilhas por tema | Módulo",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "name": "Entrada da pauta",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "id": "b1768f44-c1c7-47c4-8bac-0782aaf484fe",
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d=$input.first().json; const chat=String(d.telegram_chat??d.chat_id??''); const theme=String(d.tema??'').trim().slice(0,500); const ref=String(d.referencia??d.ref??'');\nif(!theme || (ref && !/^[a-z0-9-]{1,45}$/.test(ref))) return [];\nconst bank=[{\"id\":\"piano\",\"title\":\"Oração ao Amanhecer\",\"description\":\"Piano suave e espaçado\",\"base64\":\"<<ARQUIVO_EMBUTIDO_REMOVIDO 48648 caracteres>>\"},{\"id\":\"cordas\",\"title\":\"Luz no Caminho\",\"description\":\"Cordas leves, com um pequeno crescendo\",\"base64\":\"<<ARQUIVO_EMBUTIDO_REMOVIDO 48640 caracteres>>\"},{\"id\":\"acustica\",\"title\":\"Gratidão em Casa\",\"description\":\"Dedilhado acústico, quente e simples\",\"base64\":\"<<ARQUIVO_EMBUTIDO_REMOVIDO 48644 caracteres>>\"},{\"id\":\"louvor\",\"title\":\"Um Passo de Fé\",\"description\":\"Guitarra, teclado e bateria leve\",\"base64\":\"<<ARQUIVO_EMBUTIDO_REMOVIDO 48640 caracteres>>\"},{\"id\":\"ambiente\",\"title\":\"Paz no Silêncio\",\"description\":\"Textura ambiente calma, sem batida\",\"base64\":\"<<ARQUIVO_EMBUTIDO_REMOVIDO 48640 caracteres>>\"}];\nconst words=theme.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();\nlet ids=/oracao|paz|silencio|consolo|luto/.test(words)?['piano','ambiente','cordas']:/gratidao|agrade|alegria|familia/.test(words)?['acustica','cordas','piano']:/coragem|esperanca|ester|fe|proposito|supera/.test(words)?['louvor','cordas','acustica']:['cordas','piano','acustica'];\nif(d.somente_music_exata===true) return [{json:{chat_id:chat,tema:theme,ref,acao:'verificar_catalogo_oficial',trilhas_substitutas:false}}];\nreturn ids.map((id,i)=>{const f=bank.find(x=>x.id===id);const name=f.id+'.mp3';return {json:{chat_id:chat,tema:theme,ref,opcao:i+1,trilha_id:f.id,titulo:f.title,legenda:'Opção '+(i+1)+' · '+f.title+' · '+f.description,publicar:false},binary:{audio:{data:f.base64,mimeType:'audio/mpeg',fileExtension:'mp3',fileName:name}}};});\n"
+      },
+      "name": "Escolher 3 amostras de 9 segundos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "23724e0e-7f42-4a3e-934b-e98082edd2f2",
+      "position": [
+        304,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Entrada da pauta": {
+      "main": [
+        [
+          {
+            "node": "Escolher 3 amostras de 9 segundos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "meta": {
+    "n8nId": "RDkuBo9qpsEfzCrH",
+    "createdAt": "2026-12-09T09:59:35.707Z",
+    "updatedAt": "2026-12-09T09:59:35.707Z"
+  }
+}
