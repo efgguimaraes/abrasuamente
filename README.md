@@ -1,6 +1,6 @@
 # ABRASUAMENTE
 
-Workflows do n8n (n8n.peniel-engenharia.com) exportados em 2026-12-19.
+Workflows do n8n (n8n.peniel-engenharia.com), sincronizados automaticamente a cada hora. Última atualização: 2026-12-19.
 
 **Observações**
 - Chaves, tokens e senhas escritos nos workflows foram trocados por `<<REMOVIDO>>`. As credenciais do n8n não vêm na exportação; ao importar, reconecte as credenciais.
