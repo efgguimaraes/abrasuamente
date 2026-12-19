@@ -1,6 +1,6 @@
 {
   "name": "ABRASUAMENTE | Marketing | Feed e Reels | v3 vídeo e publicar (desativado)",
-  "active": true,
+  "active": false,
   "nodes": [
     {
       "parameters": {
@@ -2226,6 +2226,6 @@
   "meta": {
     "n8nId": "ZEVaehJ0H3O6HExq",
     "createdAt": "2026-12-18T12:32:00.928Z",
-    "updatedAt": "2026-12-18T12:37:35.465Z"
+    "updatedAt": "2026-12-19T16:42:16.502Z"
   }
 }
