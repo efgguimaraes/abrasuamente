@@ -7,10 +7,11 @@ Workflows do n8n (n8n.peniel-engenharia.com), sincronizados automaticamente a ca
 - Arquivos de mídia que estavam embutidos dentro dos nós de código (vídeos e imagens em base64) foram trocados por `<<ARQUIVO_EMBUTIDO_REMOVIDO>>` para o repositório guardar só a lógica.
 - Para importar um workflow: no n8n, crie um workflow novo, clique em ⋯ → Import from File e escolha o .json.
 
-## Workflows (7)
+## Workflows (8)
 
 | Workflow | Ativo | Atualizado | Arquivo |
 |---|---|---|---|
+| ABRASUAMENTE \| Conferir chave da Meta (manual, não publica) | Não | 2026-12-19 | [workflows/conferir-chave-da-meta-manual-nao-publica/abrasuamente-conferir-chave-da-meta-manual-nao-publica-iKrF13.json](workflows/conferir-chave-da-meta-manual-nao-publica/abrasuamente-conferir-chave-da-meta-manual-nao-publica-iKrF13.json) |
 | ABRASUAMENTE \| Marketing \| Feed e Reels \| Prévia | Não | 2026-12-17 | [workflows/marketing/feed-e-reels-previa-vu22WA.json](workflows/marketing/feed-e-reels-previa-vu22WA.json) |
 | ABRASUAMENTE \| Marketing \| Feed e Reels \| v2 pesquisa e agenda (desativado) | Não | 2026-12-18 | [workflows/marketing/feed-e-reels-v2-pesquisa-e-agenda-desativado-LEUZE9.json](workflows/marketing/feed-e-reels-v2-pesquisa-e-agenda-desativado-LEUZE9.json) |
 | ABRASUAMENTE \| Marketing \| Feed e Reels \| v3 vídeo e publicar (desativado) | Não | 2026-12-19 | [workflows/marketing/feed-e-reels-v3-video-e-publicar-desativado-ZEVaeh.json](workflows/marketing/feed-e-reels-v3-video-e-publicar-desativado-ZEVaeh.json) |
