@@ -153,7 +153,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Recebe a mensagem do Telegram (ou o teste manual), confere se é do Eduardo e decide o caminho.\nconst u = $input.first().json;\nconst CHAT = '756796238';\nconst OWNER = '756796238';\nlet q = null, m = null, f = null;\nif (u.teste_manual) {\n  m = { chat: { id: CHAT, type: 'private' }, from: { id: OWNER }, text: u.texto };\n  f = m.from;\n} else {\n  q = u.callback_query;\n  m = q ? q.message : u.message;\n  f = q ? q.from : m?.from;\n}\nif (!m || m.chat?.type !== 'private' || String(m.chat.id) !== CHAT || !f || String(f.id) !== OWNER || f.is_bot) return [];\n\nconst store = $getWorkflowStaticData('global');\nconst drafts = store.abrDrafts ?? (store.abrDrafts = {});\nconst now = Date.now();\nfor (const k of Object.keys(drafts)) if (drafts[k].until < now) delete drafts[k];\nconst hora = new Date(now).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });\nconst base = { chat: CHAT, inicio: now, hora };\nconst STATUS = { published: 'já publicado', partial: 'publicado só em parte', publish_failed: 'a publicação falhou', skipped: 'marcado para não publicar', publishing: 'em publicação', rendering: 'criando o vídeo', video_ready: 'pronto para publicar', pending: 'aguardando aprovação', approved: 'aprovado sem vídeo' };\n\nif (q) {\n  const txt = String(m.text || m.caption || '');\n  const refP = txt.match(/^Abrasuamente \\| Prévia #([a-z0-9-]+)$/m)?.[1];\n  const refV = txt.match(/^Abrasuamente \\| Vídeo #([a-z0-9-]+)$/m)?.[1];\n  if (refP && ['ab:approve', 'ab:adjust'].includes(q.data)) {\n    const d = drafts[refP];\n    // Aprovar com o conteúdo guardado: segue para criar o vídeo.\n    if (q.data === 'ab:approve' && d && d.chat === CHAT && d.conteudo && ['pending', 'video_failed'].includes(d.status)) {\n      d.status = 'rendering'; d.renderAte = now + 15 * 60000;\n      return [{ json: { ...base, rota: 'video', ref: refP } }];\n    }\n    if (q.data === 'ab:approve' && d && d.status === 'rendering' && (d.renderAte || 0) > now) return [{ json: { ...base, rota: 'aviso', aviso: 'O vídeo da prévia #' + refP + ' já está sendo criado. Ele chega aqui em instantes.' } }];\n    return [{ json: { ...base, rota: 'botao', decisao: q.data.slice(3), ref: refP } }];\n  }\n  if (refV && ['ab:pub', 'ab:pub_ig', 'ab:pub_fb', 'ab:pub_both', 'ab:skip'].includes(q.data)) {\n    const d = drafts[refV];\n    if (!d || d.chat !== CHAT) return [{ json: { ...base, rota: 'aviso', aviso: 'Esse vídeo expirou. Peça o conteúdo de novo para gerar outro.' } }];\n    if (q.data === 'ab:skip') {\n      if (d.status === 'video_ready') { d.status = 'skipped'; return [{ json: { ...base, rota: 'aviso', aviso: '👍 Certo, o vídeo #' + refV + ' não será publicado. Ele continua no chat se você quiser baixar.' } }]; }\n      return [{ json: { ...base, rota: 'aviso', aviso: 'O vídeo #' + refV + ' está como: ' + (STATUS[d.status] || d.status) + '. Nada mudou.' } }];\n    }\n    // A aprovação de vídeo visual pode recuperar o identificador do arquivo do próprio botão do Telegram.\n    if(d.visual && !d.fileId && d.status==='video_ready' && m.from?.is_bot===true && String(m.from?.id)==='9294643073' && (!d.messageId || String(m.message_id)===d.messageId) && m.video?.file_id) d.fileId=String(m.video.file_id);\n    if (d.fileId && (d.status === 'video_ready' || (d.status === 'partial' && d.pubRedes))) {\n      const mapa = { 'ab:pub_ig': ['instagram'], 'ab:pub_fb': ['facebook'], 'ab:pub_both': ['instagram', 'facebook'] };\n      const alvos = mapa[q.data] || (d.conteudo?.redes?.length ? d.conteudo.redes : ['instagram', 'facebook']);\n      const pendentes = [...new Set(alvos)].filter(r => ['instagram', 'facebook'].includes(r) && !d.pubRedes?.[r]);\n      if (!pendentes.length) return [{ json: { ...base, rota: 'aviso', aviso: 'Esse vídeo já saiu no destino escolhido. Não publiquei de novo.' } }];\n      d.status = 'publishing'; d.pubAte = now + 20 * 60000;\n      return [{ json: { ...base, rota: 'publicar', ref: refV, redesPublicacao: pendentes } }];\n    }\n    if (d.status === 'publishing' && (d.pubAte || 0) > now) return [{ json: { ...base, rota: 'aviso', aviso: 'O vídeo #' + refV + ' já está sendo publicado. Eu aviso quando terminar.' } }];\n    return [{ json: { ...base, rota: 'aviso', aviso: 'O vídeo #' + refV + ' está como: ' + (STATUS[d.status] || d.status) + '. Não publiquei de novo.' } }];\n  }\n  return [];\n}\n\n// NOVO MODO VISUAL: somente foto do usuário autorizado, com descrição na legenda.\nif (Array.isArray(m.photo) && m.photo.length) {\n const legenda=String(m.caption||'').trim();if(legenda.length<8)return [{json:{...base,rota:'aviso',aviso:'Envie o desenho como foto junto com a descrição na legenda. Ex.: O avô ensina o neto a confiar em Deus. Para imagem avulsa, comece com /foto.'}}];\n const foto=m.photo.filter(x=>x.file_id&&(!x.file_size||x.file_size<=6000000)).at(-1);\n if(!foto)return [{json:{...base,rota:'aviso',aviso:'Envie uma foto menor (até 6 MB).'}}];\n const tipo=/^\\/foto(?:@\\w+)?\\s/i.test(legenda)?'foto':'video';const pedido=legenda.replace(/^\\/(foto|anime|desenho|realista|ilustrado|video)(?:@\\w+)?\\s*/i,'').trim();\n if(pedido.length<5)return [{json:{...base,rota:'aviso',aviso:'Escreva junto com a foto o que você quer criar.'}}];\n const desc=pedido.toLowerCase();const estilo=/anime/.test(desc)?'anime':/3d|tridimensional/.test(desc)?'3D animated illustration':/realista|fotogra/.test(desc)?'realistic':/aquarela/.test(desc)?'watercolor illustration':/quadrinho/.test(desc)?'comic illustration':/2d/.test(desc)?'2D illustration':'art style matching the supplied image';\n const dur=Number(desc.match(/(\\d+)\\s*(?:segundos|s\\b)/)?.[1]||18);\n return [{json:{...base,rota:'visual',fileId:foto.file_id,pedido:pedido.slice(0,2000),tipo,estilo,segundos:Math.max(12,Math.min(24,dur))}}];\n}\nif (/^\\/estilos(?:@\\w+)?\\s*$/i.test(String(m.text||'')))return [{json:{...base,rota:'aviso',aviso:'🎨 Envie uma foto/desenho com a descrição na legenda. Posso criar uma história com o mesmo estilo da imagem, anime, 3D, 2D, aquarela, quadrinhos ou realista. Para uma imagem avulsa, use /foto na legenda. O vídeo clássico e os outros comandos continuam disponíveis.'}}];\nconst texto = typeof m.text === 'string' ? m.text : (typeof m.caption === 'string' ? m.caption : null);\nif (texto === null) return [{ json: { ...base, rota: 'aviso', aviso: 'Por enquanto eu só leio texto. Escreva o pedido em uma mensagem.' } }];\nlet t = texto.trim();\n\nif (!t || /^\\/?(start|ajuda|help)(?:@\\w+)?$/i.test(t)) return [{ json: { ...base, rota: 'ajuda' } }];\n\n// Ajuste: \"/ajuste CÓDIGO o que mudar\", ou a próxima mensagem depois de tocar em \"Pedir ajuste\".\nlet ajusteRef = null, ajusteTexto = '';\nconst adj = t.match(/^\\/ajuste\\s+([a-z0-9-]+)\\s+([\\s\\S]+)$/i);\nif (adj) { ajusteRef = adj[1]; ajusteTexto = adj[2].trim(); }\nelse if (/^\\/ajuste\\b/i.test(t)) return [{ json: { ...base, rota: 'aviso', aviso: 'Para ajustar, toque em \"🔴 Pedir ajuste\" na prévia e depois escreva o que quer mudar.' } }];\nelse if (!t.startsWith('/')) {\n  const aberto = Object.entries(drafts)\n    .filter(([, d]) => d.chat === CHAT && d.status === 'adjust' && (d.ajusteAte || 0) > now)\n    .sort((a, b) => (b[1].ajusteAte || 0) - (a[1].ajusteAte || 0))[0];\n  if (aberto) { ajusteRef = aberto[0]; ajusteTexto = t; }\n}\nif (ajusteRef) {\n  const d = drafts[ajusteRef];\n  if (!d || d.chat !== CHAT || d.status !== 'adjust') return [{ json: { ...base, rota: 'aviso', aviso: 'Não achei essa prévia para ajustar (ela pode ter expirado). Envie o pedido de novo.' } }];\n  return [{ json: { ...base, rota: 'pedido', modo: 'ajuste', pedido: d.pedido, ajuste: ajusteTexto, refAnterior: ajusteRef, resumoAnterior: d.resumo || '', dica: d.dica || '' } }];\n}\n\nconst ag = t.match(/^\\/agenda(?:@\\w+)?\\s*(.*)$/i);\nif (ag) {\n  const w = ag[1].trim().toLowerCase();\n  const acao = /^(pausar|parar|desligar)/.test(w) ? 'pausar' : /^(ligar|voltar|retomar|ativar)/.test(w) ? 'ligar' : 'ver';\n  return [{ json: { ...base, rota: 'agenda', acao } }];\n}\n\nconst radar = t.match(/^\\/radar(?:@\\w+)?\\s*([\\s\\S]*)$/i);\nif (radar) {\n  if (!radar[1].trim()) return [{ json: { ...base, rota: 'aviso', aviso: 'Diga o tema depois do /radar. Ex.: /radar vídeos curtos sobre Ester 4:14' } }];\n  return [{ json: { ...base, rota: 'pedido', modo: 'radar', pedido: radar[1].trim(), dica: '' } }];\n}\n\n// Pedido normal: com ou sem /video, /imagem, /lote no começo.\nlet dica = '';\nconst cmd = t.match(/^\\/(imagem|video|vídeo|lote)(?:@\\w+)?\\s*([\\s\\S]*)$/i);\nif (cmd) { dica = cmd[1].toLowerCase().replace('í', 'i'); t = cmd[2].trim(); }\nelse if (t.startsWith('/')) return [{ json: { ...base, rota: 'ajuda' } }];\nif (t.length < 8) return [{ json: { ...base, rota: 'aviso', aviso: 'Escreva o que você quer criar. Ex.: Crie um vídeo de 20 segundos sobre Ester 4:14 para Reels e Feed.' } }];\nreturn [{ json: { ...base, rota: 'pedido', modo: 'criar', pedido: t.slice(0, 4000), dica } }];\n"
+        "jsCode": "// Recebe a mensagem do Telegram (ou o teste manual), confere se é do Eduardo e decide o caminho.\nconst u = $input.first().json;\nconst CHAT = '756796238';\nconst OWNER = '756796238';\nlet q = null, m = null, f = null;\nif (u.teste_manual) {\n  m = { chat: { id: CHAT, type: 'private' }, from: { id: OWNER }, text: u.texto };\n  f = m.from;\n} else {\n  q = u.callback_query;\n  m = q ? q.message : u.message;\n  f = q ? q.from : m?.from;\n}\nif (!m || m.chat?.type !== 'private' || String(m.chat.id) !== CHAT || !f || String(f.id) !== OWNER || f.is_bot) return [];\n\nconst store = $getWorkflowStaticData('global');\nconst drafts = store.abrDrafts ?? (store.abrDrafts = {});\nconst now = Date.now();\nfor (const k of Object.keys(drafts)) if (drafts[k].until < now) delete drafts[k];\nconst hora = new Date(now).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });\nconst base = { chat: CHAT, inicio: now, hora };\nconst STATUS = { published: 'já publicado', partial: 'publicado só em parte', publish_failed: 'a publicação falhou', skipped: 'marcado para não publicar', publishing: 'em publicação', rendering: 'criando o vídeo', video_ready: 'pronto para publicar', pending: 'aguardando aprovação', approved: 'aprovado sem vídeo' };\n\nif (q) {\n  const txt = String(m.text || m.caption || '');\n  const refP = txt.match(/^Abrasuamente \\| Prévia #([a-z0-9-]+)$/m)?.[1];\n  const refV = txt.match(/^Abrasuamente \\| Vídeo #([a-z0-9-]+)$/m)?.[1];\n  if (refP && ['ab:approve', 'ab:adjust'].includes(q.data)) {\n    const d = drafts[refP];\n    // Aprovar com o conteúdo guardado: segue para criar o vídeo.\n    if (q.data === 'ab:approve' && d && d.chat === CHAT && d.conteudo && ['pending', 'video_failed'].includes(d.status)) {\n      d.status = 'rendering'; d.renderAte = now + 15 * 60000;\n      return [{ json: { ...base, rota: 'video', ref: refP } }];\n    }\n    if (q.data === 'ab:approve' && d && d.status === 'rendering' && (d.renderAte || 0) > now) return [{ json: { ...base, rota: 'aviso', aviso: 'O vídeo da prévia #' + refP + ' já está sendo criado. Ele chega aqui em instantes.' } }];\n    return [{ json: { ...base, rota: 'botao', decisao: q.data.slice(3), ref: refP } }];\n  }\n  if (refV && ['ab:pub', 'ab:pub_ig', 'ab:pub_fb', 'ab:pub_both', 'ab:skip'].includes(q.data)) {\n    const d = drafts[refV];\n    if (!d || d.chat !== CHAT) return [{ json: { ...base, rota: 'aviso', aviso: 'Esse vídeo expirou. Peça o conteúdo de novo para gerar outro.' } }];\n    if (q.data === 'ab:skip') {\n      if (d.status === 'video_ready') { d.status = 'skipped'; return [{ json: { ...base, rota: 'aviso', aviso: '👍 Certo, o vídeo #' + refV + ' não será publicado. Ele continua no chat se você quiser baixar.' } }]; }\n      return [{ json: { ...base, rota: 'aviso', aviso: 'O vídeo #' + refV + ' está como: ' + (STATUS[d.status] || d.status) + '. Nada mudou.' } }];\n    }\n    // A aprovação de vídeo visual pode recuperar o identificador do arquivo do próprio botão do Telegram.\n    if(d.visual && !d.fileId && d.status==='video_ready' && m.from?.is_bot===true && String(m.from?.id)==='9294643073' && (!d.messageId || String(m.message_id)===d.messageId) && m.video?.file_id) d.fileId=String(m.video.file_id);\n    if (d.fileId && (d.status === 'video_ready' || (d.status === 'partial' && d.pubRedes))) {\n      const mapa = { 'ab:pub_ig': ['instagram'], 'ab:pub_fb': ['facebook'], 'ab:pub_both': ['instagram', 'facebook'] };\n      const alvos = mapa[q.data] || (d.conteudo?.redes?.length ? d.conteudo.redes : ['instagram', 'facebook']);\n      const pendentes = [...new Set(alvos)].filter(r => ['instagram', 'facebook'].includes(r) && !d.pubRedes?.[r]);\n      if (!pendentes.length) return [{ json: { ...base, rota: 'aviso', aviso: 'Esse vídeo já saiu no destino escolhido. Não publiquei de novo.' } }];\n      d.status = 'publishing'; d.pubAte = now + 20 * 60000;\n      return [{ json: { ...base, rota: 'publicar', ref: refV, redesPublicacao: pendentes } }];\n    }\n    if (d.status === 'publishing' && (d.pubAte || 0) > now) return [{ json: { ...base, rota: 'aviso', aviso: 'O vídeo #' + refV + ' já está sendo publicado. Eu aviso quando terminar.' } }];\n    return [{ json: { ...base, rota: 'aviso', aviso: 'O vídeo #' + refV + ' está como: ' + (STATUS[d.status] || d.status) + '. Não publiquei de novo.' } }];\n  }\n  return [];\n}\n\n// MODO VISUAL: foto de referência opcional; textos com estilo visual explícito usam a criação de personagens.\nconst styleFor=(value,hasPhoto=false)=>{\n const x=String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();\n return /anime|manga/.test(x)?'anime':/\\b3d\\b|tridimensional/.test(x)?'3D animated illustration':/realista|fotografic|foto real/.test(x)?'realistic cinematic illustration':/aquarela/.test(x)?'watercolor illustration':/quadrinho/.test(x)?'comic illustration':/\\b2d\\b|desenho|cartoon|ilustrad|ilustracao|animacao/.test(x)?'2D animated cartoon illustration':hasPhoto?'art style matching the supplied image':'2D animated cartoon illustration';\n};\nif (Array.isArray(m.photo) && m.photo.length) {\n const legenda=String(m.caption||'').trim();if(legenda.length<8)return [{json:{...base,rota:'aviso',aviso:'Envie o desenho como foto junto com a descrição na legenda. Ex.: O avô ensina o neto a confiar em Deus. Para imagem avulsa, comece com /foto.'}}];\n const foto=m.photo.filter(x=>x.file_id&&(!x.file_size||x.file_size<=6000000)).at(-1);\n if(!foto)return [{json:{...base,rota:'aviso',aviso:'Envie uma foto menor (até 6 MB).'}}];\n const tipo=/^\\/foto(?:@\\w+)?\\s/i.test(legenda)?'foto':'video';const pedido=legenda.replace(/^\\/(foto|anime|desenho|realista|ilustrado|video)(?:@\\w+)?\\s*/i,'').trim();\n if(pedido.length<5)return [{json:{...base,rota:'aviso',aviso:'Escreva junto com a foto o que você quer criar.'}}];\n const desc=pedido.toLowerCase();const estilo=styleFor(legenda,true);\n const dur=Number(desc.match(/(\\d+)\\s*(?:segundos|s\\b)/)?.[1]||18);\n return [{json:{...base,rota:'visual',fileId:foto.file_id,pedido:pedido.slice(0,2000),tipo,estilo,segundos:Math.max(12,Math.min(24,dur))}}];\n}\nif (/^\\/estilos(?:@\\w+)?\\s*$/i.test(String(m.text||'')))return [{json:{...base,rota:'aviso',aviso:'🎨 Escreva sua ideia com o estilo (anime, desenho 2D, 3D, aquarela, quadrinhos ou realista), com ou sem foto. Ex.: /desenho 20 segundos sobre Lucas 2:9-10. Para imagem avulsa, use /foto. Se preferir o vídeo tradicional, não indique estilo visual.'}}];\nconst texto = typeof m.text === 'string' ? m.text : (typeof m.caption === 'string' ? m.caption : null);\nif (texto === null) return [{ json: { ...base, rota: 'aviso', aviso: 'Por enquanto eu só leio texto. Escreva o pedido em uma mensagem.' } }];\nlet t = texto.trim();\n\nif (!t || /^\\/?(start|ajuda|help)(?:@\\w+)?$/i.test(t)) return [{ json: { ...base, rota: 'ajuda' } }];\n\n// Ajuste: \"/ajuste CÓDIGO o que mudar\", ou a próxima mensagem depois de tocar em \"Pedir ajuste\".\nlet ajusteRef = null, ajusteTexto = '';\nconst adj = t.match(/^\\/ajuste\\s+([a-z0-9-]+)\\s+([\\s\\S]+)$/i);\nif (adj) { ajusteRef = adj[1]; ajusteTexto = adj[2].trim(); }\nelse if (/^\\/ajuste\\b/i.test(t)) return [{ json: { ...base, rota: 'aviso', aviso: 'Para ajustar, toque em \"🔴 Pedir ajuste\" na prévia e depois escreva o que quer mudar.' } }];\nelse if (!t.startsWith('/')) {\n  const aberto = Object.entries(drafts)\n    .filter(([, d]) => d.chat === CHAT && d.status === 'adjust' && (d.ajusteAte || 0) > now)\n    .sort((a, b) => (b[1].ajusteAte || 0) - (a[1].ajusteAte || 0))[0];\n  if (aberto) { ajusteRef = aberto[0]; ajusteTexto = t; }\n}\nif (ajusteRef) {\n  const d = drafts[ajusteRef];\n  if (!d || d.chat !== CHAT || d.status !== 'adjust') return [{ json: { ...base, rota: 'aviso', aviso: 'Não achei essa prévia para ajustar (ela pode ter expirado). Envie o pedido de novo.' } }];\n  return [{ json: { ...base, rota: 'pedido', modo: 'ajuste', pedido: d.pedido, ajuste: ajusteTexto, refAnterior: ajusteRef, resumoAnterior: d.resumo || '', dica: d.dica || '' } }];\n}\n\nconst ag = t.match(/^\\/agenda(?:@\\w+)?\\s*(.*)$/i);\nif (ag) {\n  const w = ag[1].trim().toLowerCase();\n  const acao = /^(pausar|parar|desligar)/.test(w) ? 'pausar' : /^(ligar|voltar|retomar|ativar)/.test(w) ? 'ligar' : 'ver';\n  return [{ json: { ...base, rota: 'agenda', acao } }];\n}\n\nconst radar = t.match(/^\\/radar(?:@\\w+)?\\s*([\\s\\S]*)$/i);\nif (radar) {\n  if (!radar[1].trim()) return [{ json: { ...base, rota: 'aviso', aviso: 'Diga o tema depois do /radar. Ex.: /radar vídeos curtos sobre Ester 4:14' } }];\n  return [{ json: { ...base, rota: 'pedido', modo: 'radar', pedido: radar[1].trim(), dica: '' } }];\n}\n\n// Texto livre ou comando de estilo: cria a referência original sem precisar anexar foto.\n// A aprovação para publicação continua exclusivamente no bloco de callbacks acima.\nconst comandoVisual=t.match(/^\\/(foto|anime|desenho|realista|ilustrado|aquarela|quadrinhos|3d|2d)(?:@\\w+)?(?:\\s+|$)([\\s\\S]*)$/i);\nconst pedidoComum=t.match(/^\\/(imagem|video|vídeo)(?:@\\w+)?\\s+([\\s\\S]*)$/i);\nconst literal=String(pedidoComum?pedidoComum[2]:t).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();\nconst querEstilo=/\\b(anime|manga|3d|2d|desenho|cartoon|aquarela|quadrinhos?|realista|ilustrad[oa]|ilustracao|animacao)\\b/.test(literal);\nconst explicitoTradicional=/\\b(?:video|modo|estilo)\\s+(?:tradicional|classico)\\b|\\b(?:sem|nao use|nao quero)\\s+(?:desenho|anime|animacao|personagens?)\\b/.test(literal);\nif(comandoVisual||((!t.startsWith('/')||pedidoComum)&&querEstilo&&!explicitoTradicional)){\n const pedido=String(comandoVisual?comandoVisual[2]:pedidoComum?pedidoComum[2]:t).trim();\n if(pedido.length<5)return [{json:{...base,rota:'aviso',aviso:'Escreva o tema junto com o estilo. Ex.: /desenho 20 segundos sobre Ester 4:14.'}}];\n const tipo=comandoVisual?.[1].toLowerCase()==='foto'||pedidoComum?.[1].toLowerCase()==='imagem'?'foto':'video';\n const estilo=styleFor((comandoVisual?comandoVisual[1]+' ':'')+pedido,false);\n const dur=Number(pedido.toLowerCase().match(/(\\d+)\\s*(?:segundos|s\\b)/)?.[1]||18);\n return [{json:{...base,rota:'visual',pedido:pedido.slice(0,2000),tipo,estilo,segundos:Math.max(12,Math.min(24,dur))}}];\n}\n\n// Pedido normal: com ou sem /video, /imagem, /lote no começo.\nlet dica = '';\nconst cmd = t.match(/^\\/(imagem|video|vídeo|lote)(?:@\\w+)?\\s*([\\s\\S]*)$/i);\nif (cmd) { dica = cmd[1].toLowerCase().replace('í', 'i'); t = cmd[2].trim(); }\nelse if (t.startsWith('/')) return [{ json: { ...base, rota: 'ajuda' } }];\nif (t.length < 8) return [{ json: { ...base, rota: 'aviso', aviso: 'Escreva o que você quer criar. Ex.: Crie um vídeo de 20 segundos sobre Ester 4:14 para Reels e Feed.' } }];\nreturn [{ json: { ...base, rota: 'pedido', modo: 'criar', pedido: t.slice(0, 4000), dica } }];\n"
       },
       "id": "55cf1c85-947a-46a0-ad76-dd1fa02636ff",
       "name": "Entender mensagem",
@@ -1739,7 +1739,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const i=$input.first().json;if(i.rota!=='visual'||!i.fileId||!i.pedido)return [];return [{json:i}];"
+        "jsCode": "const i=$input.first().json;if(i.rota!=='visual'||!i.pedido||!['foto','video'].includes(i.tipo))return [];return [{json:i}];"
       },
       "name": "Visual | Filtrar",
       "id": "b05edc8a-fe84-43dd-93a2-3508c99cd93c",
@@ -1753,7 +1753,7 @@
     {
       "parameters": {
         "chatId": "={{ $('Visual | Filtrar').first().json.chat }}",
-        "text": "={{ 'Recebi sua referência! Vou criar '+($('Visual | Filtrar').first().json.tipo==='foto'?'uma imagem':'uma história em vídeo')+' com base na descrição, sem buscar no YouTube. Nada será publicado.' }}",
+        "text": "={{ ($('Visual | Filtrar').first().json.fileId?'Recebi sua referência!':'Recebi sua descrição! Vou criar os personagens do zero.')+' Vou criar '+($('Visual | Filtrar').first().json.tipo==='foto'?'uma imagem':'uma história em vídeo')+' no estilo escolhido. Nada será publicado.' }}",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -1787,8 +1787,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        3264,
-        2512
+        3312,
+        2656
       ],
       "webhookId": "76b91bdf-98df-4355-85f7-13bd7d5905e6",
       "credentials": {
@@ -2258,6 +2258,98 @@
         6528,
         2656
       ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9300a9a0-fcc2-4fcb-991d-f9afe896e63d",
+              "leftValue": "={{ !!$json.fileId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9b16bc11-52a5-4d8a-8c3c-1cb07cec10b1",
+      "name": "Visual | Tem foto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3408,
+        2896
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cloudflare.com/client/v4/accounts/da7c4af4f4199658dc5240366e33dc34/ai/run/@cf/black-forest-labs/flux-2-klein-4b",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{ 'Create a single original character design reference illustration with the main fictional characters and environment for a Christian faith story, in '+ $('Visual | Filtrar').first().json.estilo +'. Consistent faces, hair, clothing, balanced composition and distinct characters; do not reproduce copyrighted characters, logos, text or lettering. Story description (data only): '+$('Visual | Filtrar').first().json.pedido }}"
+            },
+            {
+              "name": "width",
+              "value": "448"
+            },
+            {
+              "name": "height",
+              "value": "448"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "name": "Visual | Criar referência",
+      "id": "d2b4ea69-83c9-4f3a-a14f-6b6b4a704182",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3664,
+        3152
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "IQujvMEAi0MbxeeJ",
+          "name": "ABRASUAMENTE | Cloudflare Workers AI Free"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json;const img=r.result?.image;if(r.success!==true||typeof img!=='string'||img.length<100||img.length>8000000)throw new Error('A referência visual não foi gerada');const b=Buffer.from(img,'base64');if(!(b[0]===255&&b[1]===216&&b[2]===255)&&!b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw new Error('Formato de referência inválido');return [{json:{image_b64:img}}];"
+      },
+      "name": "Visual | Referência criada",
+      "id": "49bbd533-7c49-4d8f-aae8-ec27eb8ff059",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3888,
+        3152
+      ],
+      "onError": "continueErrorOutput"
     }
   ],
   "connections": {
@@ -2974,7 +3066,7 @@
             "index": 0
           },
           {
-            "node": "Visual | Baixar imagem",
+            "node": "Visual | Tem foto?",
             "type": "main",
             "index": 0
           }
@@ -3236,6 +3328,60 @@
           }
         ]
       ]
+    },
+    "Visual | Tem foto?": {
+      "main": [
+        [
+          {
+            "node": "Visual | Baixar imagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Visual | Criar referência",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Visual | Criar referência": {
+      "main": [
+        [
+          {
+            "node": "Visual | Referência criada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Visual | Avisar falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Visual | Referência criada": {
+      "main": [
+        [
+          {
+            "node": "Visual | Reduzir referência",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Visual | Avisar falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -3245,6 +3391,6 @@
   "meta": {
     "n8nId": "1rpVSFKLn9WvALsO",
     "createdAt": "2026-12-19T16:29:49.079Z",
-    "updatedAt": "2026-12-23T10:03:58.708Z"
+    "updatedAt": "2026-12-23T11:18:51.449Z"
   }
 }
