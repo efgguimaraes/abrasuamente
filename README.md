@@ -1,6 +1,6 @@
 # ABRASUAMENTE
 
-Workflows do n8n (n8n.peniel-engenharia.com), sincronizados automaticamente a cada hora. Última atualização: 2026-12-23.
+Workflows do n8n (n8n.peniel-engenharia.com), sincronizados automaticamente a cada hora. Última atualização: 2026-12-24.
 
 **Observações**
 - Chaves, tokens e senhas escritos nos workflows foram trocados por `<<REMOVIDO>>`. As credenciais do n8n não vêm na exportação; ao importar, reconecte as credenciais.
@@ -15,7 +15,7 @@ Workflows do n8n (n8n.peniel-engenharia.com), sincronizados automaticamente a ca
 | ABRASUAMENTE \| Marketing \| Feed e Reels \| Prévia | Não | 2026-12-17 | [workflows/marketing/feed-e-reels-previa-vu22WA.json](workflows/marketing/feed-e-reels-previa-vu22WA.json) |
 | ABRASUAMENTE \| Marketing \| Feed e Reels \| v2 pesquisa e agenda (desativado) | Não | 2026-12-18 | [workflows/marketing/feed-e-reels-v2-pesquisa-e-agenda-desativado-LEUZE9.json](workflows/marketing/feed-e-reels-v2-pesquisa-e-agenda-desativado-LEUZE9.json) |
 | ABRASUAMENTE \| Marketing \| Feed e Reels \| v3 vídeo e publicar (desativado) | Não | 2026-12-19 | [workflows/marketing/feed-e-reels-v3-video-e-publicar-desativado-ZEVaeh.json](workflows/marketing/feed-e-reels-v3-video-e-publicar-desativado-ZEVaeh.json) |
-| ABRASUAMENTE \| Marketing \| Feed e Reels \| v4 voz e música (desativado) | Sim | 2026-12-23 | [workflows/marketing/feed-e-reels-v4-voz-e-musica-desativado-1rpVSF.json](workflows/marketing/feed-e-reels-v4-voz-e-musica-desativado-1rpVSF.json) |
+| ABRASUAMENTE \| Marketing \| Feed e Reels \| v4 voz e música (desativado) | Sim | 2026-12-24 | [workflows/marketing/feed-e-reels-v4-voz-e-musica-desativado-1rpVSF.json](workflows/marketing/feed-e-reels-v4-voz-e-musica-desativado-1rpVSF.json) |
 | ABRASUAMENTE \| Prévia de trilhas por tema \| Módulo | Não | 2026-12-09 | [workflows/previa-de-trilhas-por-tema/modulo-RDkuBo.json](workflows/previa-de-trilhas-por-tema/modulo-RDkuBo.json) |
 | ABRASUAMENTE \| Revisora de mídia \| Prévia | Não | 2026-12-09 | [workflows/revisora-de-midia/previa-KSeXlP.json](workflows/revisora-de-midia/previa-KSeXlP.json) |
 | ABRASUAMENTE \| Teste de voz e música (manual) | Não | 2026-12-19 | [workflows/teste-de-voz-e-musica-manual/abrasuamente-teste-de-voz-e-musica-manual-43Xbe1.json](workflows/teste-de-voz-e-musica-manual/abrasuamente-teste-de-voz-e-musica-manual-43Xbe1.json) |
