@@ -1,0 +1,288 @@
+{
+  "name": "ABRASUAMENTE | Diagnóstico Instagram (sem publicar)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "085a0c95-8f03-44a8-b13b-1d1caf1395a3",
+      "name": "Teste manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://graph.facebook.com/v27.0/520839464607231?fields=id,name,access_token,instagram_business_account{id,username}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "c34fe229-c12e-4ecf-827f-3caf04e9e0f3",
+      "name": "Meta | conferir Página",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "gYXvYxMzpgG9LkRt",
+          "name": "ABRASUAMENTE | Meta"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v27.0/{{ $(\"Meta | conferir Página\").first().json.instagram_business_account.id }}/media",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "media_type",
+              "value": "REELS"
+            },
+            {
+              "name": "upload_type",
+              "value": "resumable"
+            },
+            {
+              "name": "caption",
+              "value": "Teste técnico de processamento (não publicar)"
+            },
+            {
+              "name": "share_to_feed",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "986152fe-ee1d-4383-8d90-8564e199b43b",
+      "name": "Instagram | criar Reels",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        0
+      ],
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "gYXvYxMzpgG9LkRt",
+          "name": "ABRASUAMENTE | Meta"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "BAACAgEAAxkDAAIBjmsuTh2SH-xGDMOvZCN5dVi4VizqAAILCwAC-hp5RVa9IfreXolJPQQ",
+        "additionalFields": {
+          "mimeType": "video/mp4"
+        }
+      },
+      "id": "c542bc39-66ed-4fe2-9e0e-4e1edc7b389f",
+      "name": "Telegram | baixar vídeo",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        0
+      ],
+      "webhookId": "822d2300-9d02-4fe1-8819-2d51f9bf29de",
+      "credentials": {
+        "telegramApi": {
+          "id": "F8Ez661ppHpbiZYy",
+          "name": "ABRASUAMENTE | Telegram exclusivo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item=$input.first(); const b=await this.helpers.getBinaryDataBuffer(0,'data'); if(b.length<16||b.toString('ascii',4,8)!=='ftyp') throw new Error('Arquivo não é MP4'); const boxes=[]; for(let i=0;i+8<=b.length;){let s=b.readUInt32BE(i);const k=b.toString('ascii',i+4,i+8); if(s===0)s=b.length-i;if(s<8||i+s>b.length)break;boxes.push(k);i+=s;} return [{json:{bytes:b.length,boxes,videoAvc:b.includes(Buffer.from('avc1')),audioAac:b.includes(Buffer.from('mp4a'))},binary:item.binary}];"
+      },
+      "id": "ed5fdd3c-678e-476b-834a-db1b5dea4e7b",
+      "name": "Validar MP4",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://rupload.facebook.com/ig-api-upload/v27.0/{{ $(\"Instagram | criar Reels\").first().json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ \"OAuth \" + $(\"Meta | conferir Página\").first().json.access_token }}"
+            },
+            {
+              "name": "offset",
+              "value": "0"
+            },
+            {
+              "name": "file_size",
+              "value": "={{ $json.bytes }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "e4350a6b-3a77-4f00-87ec-467206ecd95c",
+      "name": "Instagram | upload binário",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1104,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 25
+      },
+      "id": "72ce21a9-8369-4bb8-86a3-ca69be7444a8",
+      "name": "Instagram | aguardar",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1328,
+        0
+      ],
+      "webhookId": "6c59fd3f-a101-4386-a81e-20408b57a984"
+    },
+    {
+      "parameters": {
+        "url": "=https://graph.facebook.com/v27.0/{{ $('Instagram | criar Reels').first().json.id || 'sem-id' }}?fields=status_code,status",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "cf48c7a8-a314-4eda-bb06-97e78f035efc",
+      "name": "Instagram | status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1552,
+        0
+      ],
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "gYXvYxMzpgG9LkRt",
+          "name": "ABRASUAMENTE | Meta"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Teste manual": {
+      "main": [
+        [
+          {
+            "node": "Meta | conferir Página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meta | conferir Página": {
+      "main": [
+        [
+          {
+            "node": "Instagram | criar Reels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instagram | criar Reels": {
+      "main": [
+        [
+          {
+            "node": "Telegram | baixar vídeo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram | baixar vídeo": {
+      "main": [
+        [
+          {
+            "node": "Validar MP4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar MP4": {
+      "main": [
+        [
+          {
+            "node": "Instagram | upload binário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instagram | upload binário": {
+      "main": [
+        [
+          {
+            "node": "Instagram | aguardar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instagram | aguardar": {
+      "main": [
+        [
+          {
+            "node": "Instagram | status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "meta": {
+    "n8nId": "gKiWcdo8rxXiBcKi",
+    "createdAt": "2026-12-25T11:45:19.728Z",
+    "updatedAt": "2026-12-26T12:14:53.831Z"
+  }
+}
