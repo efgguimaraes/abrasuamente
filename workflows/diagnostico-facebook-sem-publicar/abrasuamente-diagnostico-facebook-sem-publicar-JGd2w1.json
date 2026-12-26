@@ -1,0 +1,275 @@
+{
+  "name": "ABRASUAMENTE | Diagnóstico Facebook (sem publicar)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "7d811aae-e66d-40a5-9835-0eb68cd7499b",
+      "name": "Teste manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://graph.facebook.com/v27.0/520839464607231?fields=id,name,access_token,instagram_business_account{id,username}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "4671cf3d-7023-494a-88e7-cd4ae9a0910e",
+      "name": "Meta | conferir Página",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "gYXvYxMzpgG9LkRt",
+          "name": "ABRASUAMENTE | Meta"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const m=$input.first().json; if(String(m.id)!=='520839464607231'||!m.access_token) throw new Error('Página não autorizada'); return [{json:{ok:true}}];"
+      },
+      "id": "be08dd84-3974-470f-9830-74796fc30bb7",
+      "name": "Conferir Página autorizada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "BAACAgEAAxkDAAIBjmsuTh2SH-xGDMOvZCN5dVi4VizqAAILCwAC-hp5RVa9IfreXolJPQQ",
+        "additionalFields": {
+          "mimeType": "video/mp4"
+        }
+      },
+      "id": "625bda4a-9f54-4987-9b5e-487d8a52d337",
+      "name": "Telegram | baixar vídeo",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        0
+      ],
+      "webhookId": "20a9c241-59eb-4927-825a-72ba4a07dade",
+      "credentials": {
+        "telegramApi": {
+          "id": "F8Ez661ppHpbiZYy",
+          "name": "ABRASUAMENTE | Telegram exclusivo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item=$input.first(); const b=await this.helpers.getBinaryDataBuffer(0,'data'); if(b.length<1024||b.length>100000000||b.toString('ascii',4,8)!=='ftyp') throw new Error('MP4 inválido'); return [{json:{bytes:b.length},binary:item.binary,pairedItem:0}];"
+      },
+      "id": "75652a61-03e6-4b6f-8036-2c6faf69126b",
+      "name": "Validar MP4",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph-video.facebook.com/v27.0/520839464607231/videos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Meta | conferir Página').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "source",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "title",
+              "value": "ABRASUAMENTE | TESTE TÉCNICO NÃO PUBLICADO"
+            },
+            {
+              "name": "description",
+              "value": "Diagnóstico técnico de upload; não publicar."
+            },
+            {
+              "name": "published",
+              "value": "false"
+            },
+            {
+              "name": "unpublished_content_type",
+              "value": "DRAFT"
+            },
+            {
+              "name": "no_story",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "c19b5815-da97-431f-8dbf-9ece262ddd97",
+      "name": "Facebook | enviar rascunho",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 18
+      },
+      "id": "8ec46d80-d2f7-4fd6-a02e-04ee8270da79",
+      "name": "Aguardar processamento",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        0
+      ],
+      "webhookId": "7f887509-1652-4850-ab36-82175eccc650"
+    },
+    {
+      "parameters": {
+        "url": "=https://graph.facebook.com/v27.0/{{ $('Facebook | enviar rascunho').first().json.id }}?fields=id,status",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Meta | conferir Página').first().json.access_token }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "dca63b36-94c2-4ec3-8301-ec6a96f0ed01",
+      "name": "Facebook | conferir processamento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Teste manual": {
+      "main": [
+        [
+          {
+            "node": "Meta | conferir Página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meta | conferir Página": {
+      "main": [
+        [
+          {
+            "node": "Conferir Página autorizada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir Página autorizada": {
+      "main": [
+        [
+          {
+            "node": "Telegram | baixar vídeo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram | baixar vídeo": {
+      "main": [
+        [
+          {
+            "node": "Validar MP4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar MP4": {
+      "main": [
+        [
+          {
+            "node": "Facebook | enviar rascunho",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Facebook | enviar rascunho": {
+      "main": [
+        [
+          {
+            "node": "Aguardar processamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar processamento": {
+      "main": [
+        [
+          {
+            "node": "Facebook | conferir processamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "meta": {
+    "n8nId": "JGd2w1LLiElEcm3Q",
+    "createdAt": "2026-12-26T10:14:56.453Z",
+    "updatedAt": "2026-12-26T10:14:56.453Z"
+  }
+}
