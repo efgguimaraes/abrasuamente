@@ -7,7 +7,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 const { gerar } = require('./musica');
 
-const W = 720, H = 1280, FPS = 30, ATRASO = 0.4, MAX_SEG = 89;
+const W = 720, H = 1280, FPS = 30, ATRASO = 0.4, ATRASO_GANCHO = 0.1, MAX_SEG = 89;
 const FONTES = path.join(__dirname, 'fonts');
 // Paletas escuras e quentes, no estilo das referências (cores em hex RGB).
 const PALETAS = [
@@ -86,7 +86,7 @@ function frases(pal) {
   return out;
 }
 
-function montarAss({ palavras, total, referencia, titulo }) {
+function montarAss({ palavras, total, referencia, titulo, ganchoN = 0, gancho = '' }) {
   const cab = [
     '[Script Info]', 'ScriptType: v4.00+', 'PlayResX: ' + W, 'PlayResY: ' + H, 'WrapStyle: 0', 'ScaledBorderAndShadow: yes', '',
     '[V4+ Styles]',
@@ -94,14 +94,26 @@ function montarAss({ palavras, total, referencia, titulo }) {
     'Style: Fala,Inter Display,68,&H00ECF1F5,&H00ECF1F5,&H00101010,&H96000000,-1,0,0,0,100,100,0,0,1,0,4,5,70,70,0,1',
     'Style: Topo,Inter Medium,34,&H00B9D3E6,&H00B9D3E6,&H00000000,&H64000000,0,0,0,0,100,100,2,0,1,0,2,8,60,60,96,1',
     'Style: Titulo,Inter Display,56,&H00ECF1F5,&H00ECF1F5,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,0,4,5,80,80,0,1',
+    'Style: Gancho,Inter Display,82,&H00FFFFFF,&H00FFFFFF,&H00101010,&HB4000000,-1,0,0,0,100,100,0,0,1,2,5,5,60,60,0,1',
     'Style: Ref,Inter SemiBold,44,&H003CC8F5,&H003CC8F5,&H00000000,&H96000000,-1,0,0,0,100,100,1,0,1,0,3,2,60,60,230,1',
     '', '[Events]', 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
   ];
   const ev = [];
-  ev.push('Dialogue: 0,' + tempo(0) + ',' + tempo(total) + ',Topo,,0,0,0,,{\\fad(500,500)}Abra Sua Mente');
+  // Gancho: frase grande no centro desde o primeiro quadro, enquanto a voz fala a primeira frase.
+  // A marca "Abra Sua Mente" só entra depois do gancho, para não roubar o primeiro segundo.
+  let fimGancho = 0;
+  if (gancho && palavras.length) {
+    fimGancho = ganchoN > 0 && palavras[ganchoN] ? palavras[ganchoN].ini : Math.min(total, 2.6);
+    fimGancho = Math.max(1.6, Math.min(fimGancho, 5));
+    ev.push('Dialogue: 2,' + tempo(0) + ',' + tempo(fimGancho) + ',Gancho,,0,0,0,,{\\pos(' + W / 2 + ',' + (ganchoN > 0 ? 600 : 380) + ')\\fad(0,150)}' + assTxt(gancho));
+  }
+  ev.push('Dialogue: 0,' + tempo(fimGancho) + ',' + tempo(total) + ',Topo,,0,0,0,,{\\fad(500,500)}Abra Sua Mente');
   if (referencia) ev.push('Dialogue: 0,' + tempo(Math.max(0, total - 6)) + ',' + tempo(total) + ',Ref,,0,0,0,,{\\fad(400,300)}' + assTxt(referencia));
   if (palavras.length) {
-    for (const grupo of frases(palavras)) {
+    const pular = gancho && ganchoN > 0 ? ganchoN : 0;
+    for (const grupo0 of frases(palavras)) {
+      const grupo = grupo0.filter((k) => k >= pular);
+      if (!grupo.length) continue;
       grupo.forEach((k, j) => {
         const ini = palavras[k].ini;
         const fim = j < grupo.length - 1 ? palavras[grupo[j + 1]].ini : (palavras[grupo[grupo.length - 1] + 1] ? palavras[grupo[grupo.length - 1] + 1].ini : Math.min(total, palavras[k].ini + 1.2));
@@ -121,16 +133,16 @@ function montarAss({ palavras, total, referencia, titulo }) {
 }
 
 // Tempos das palavras: usa as marcas da voz quando vierem; senão, distribui pelo tamanho das palavras.
-function temposPalavras(palavrasIn, texto, durFala) {
+function temposPalavras(palavrasIn, texto, durFala, atraso = ATRASO) {
   let pal = Array.isArray(palavrasIn) ? palavrasIn.filter((p) => p && String(p.t || '').trim()).map((p) => ({ t: String(p.t).trim(), ini: Number(p.ini) })) : [];
-  if (pal.length && pal.every((p) => isFinite(p.ini))) return pal.map((p) => ({ t: p.t, ini: p.ini + ATRASO }));
+  if (pal.length && pal.every((p) => isFinite(p.ini))) return pal.map((p) => ({ t: p.t, ini: p.ini + atraso }));
   const ws = String(texto || '').split(/\s+/).filter(Boolean);
   if (!ws.length) return [];
   const pesos = ws.map((w) => w.length + 2 + (/[.!?]$/.test(w) ? 6 : /[,;:]$/.test(w) ? 3 : 0));
   const soma = pesos.reduce((a, b) => a + b, 0);
   const dur = durFala || Math.max(6, ws.length * 0.42);
   let acc = 0;
-  return ws.map((w, i) => { const r = { t: w, ini: ATRASO + dur * acc / soma }; acc += pesos[i]; return r; });
+  return ws.map((w, i) => { const r = { t: w, ini: atraso + dur * acc / soma }; acc += pesos[i]; return r; });
 }
 
 async function renderizar(pedido) {
@@ -152,15 +164,24 @@ async function renderizar(pedido) {
         if (r) { voz = r.arq; palIn = r.palavras; durFala = await duracao(voz); temVoz = durFala > 0.3; if (temVoz) fonteVoz = 'piper'; }
       } catch (e) { erroReserva = String(e.message || e).slice(0, 200); }
     }
-    const palavras = temposPalavras(palIn, pedido.texto, temVoz ? durFala : 0);
+    // Gancho: se o texto narrado começa com a frase do gancho, a voz entra quase sem pausa.
+    const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+    const gancho = String(pedido.gancho || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+    let ganchoN = 0;
+    if (gancho) {
+      const g = norm(gancho), t = norm(pedido.texto);
+      if (g.length && g.every((w, i) => t[i] === w)) ganchoN = String(gancho).split(/\s+/).filter(Boolean).length;
+    }
+    const atraso = gancho ? ATRASO_GANCHO : ATRASO;
+    const palavras = temposPalavras(palIn, pedido.texto, temVoz ? durFala : 0, atraso);
     const ultima = palavras.length ? palavras[palavras.length - 1].ini + 1.0 : 0;
-    let total = Math.max(temVoz ? durFala + ATRASO + 1.2 : 0, ultima + 1.2, 6);
+    let total = Math.max(temVoz ? durFala + atraso + 1.2 : 0, ultima + 1.2, 6);
     total = Math.min(MAX_SEG, Math.round(total * 100) / 100);
     const musica = pedido.musica !== false;
     const mus = path.join(dir, 'musica.wav');
     if (musica) fs.writeFileSync(mus, gerar(total + 0.5, Number(pedido.semente) || Date.now() % 100000));
     const ass = path.join(dir, 'legenda.ass');
-    fs.writeFileSync(ass, montarAss({ palavras, total, referencia: pedido.referencia, titulo: pedido.titulo }));
+    fs.writeFileSync(ass, montarAss({ palavras, total, referencia: pedido.referencia, titulo: pedido.titulo, gancho, ganchoN }));
     const pal = PALETAS[Math.abs(Number(pedido.paleta) || 0) % PALETAS.length];
     const saida = path.join(dir, 'video.mp4');
     const args = ['-hide_banner', '-loglevel', 'error', '-y',
@@ -173,11 +194,11 @@ async function renderizar(pedido) {
     let fc = '[0:v]vignette=angle=PI/4.5,noise=alls=3:allf=t,format=yuv420p,ass=' + assEsc + ':fontsdir=' + FONTES.replace(/:/g, '\\:') + '[v];';
     const vol = Math.max(0, Math.min(1, pedido.volume_musica == null ? 0.16 : Number(pedido.volume_musica)));
     if (aVoz >= 0 && musica) {
-      fc += '[' + aVoz + ':a]aresample=44100,aformat=channel_layouts=stereo,adelay=' + Math.round(ATRASO * 1000) + '|' + Math.round(ATRASO * 1000) + ',apad[nv];';
+      fc += '[' + aVoz + ':a]aresample=44100,aformat=channel_layouts=stereo,adelay=' + Math.round(atraso * 1000) + '|' + Math.round(atraso * 1000) + ',apad[nv];';
       fc += '[' + aMus + ':a]aecho=0.8:0.6:90|180:0.25|0.15,lowpass=f=5500,volume=' + vol + ',afade=t=in:d=1.5,afade=t=out:st=' + Math.max(0, total - 2) + ':d=2[mu];';
       fc += '[nv][mu]amix=inputs=2:duration=longest:normalize=0,atrim=0:' + total + ',loudnorm=I=-14:TP=-1.5:LRA=11[a]';
     } else if (aVoz >= 0) {
-      fc += '[' + aVoz + ':a]aresample=44100,aformat=channel_layouts=stereo,adelay=' + Math.round(ATRASO * 1000) + '|' + Math.round(ATRASO * 1000) + ',apad,atrim=0:' + total + ',loudnorm=I=-14:TP=-1.5:LRA=11[a]';
+      fc += '[' + aVoz + ':a]aresample=44100,aformat=channel_layouts=stereo,adelay=' + Math.round(atraso * 1000) + '|' + Math.round(atraso * 1000) + ',apad,atrim=0:' + total + ',loudnorm=I=-14:TP=-1.5:LRA=11[a]';
     } else {
       fc += '[' + aMus + ':a]aecho=0.8:0.6:90|180:0.25|0.15,lowpass=f=5500,afade=t=in:d=1.5,afade=t=out:st=' + Math.max(0, total - 2) + ':d=2,atrim=0:' + total + ',loudnorm=I=-16:TP=-1.5:LRA=11[a]';
     }
@@ -186,7 +207,7 @@ async function renderizar(pedido) {
       '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-ac', '2', '-t', String(total), '-movflags', '+faststart', saida);
     await run('ffmpeg', args, 170000);
     const buf = fs.readFileSync(saida);
-    return { mp4: buf, duracao: total, temVoz, fonteVoz, erroReserva, palavras: palavras.length };
+    return { mp4: buf, duracao: total, temVoz, fonteVoz, erroReserva, palavras: palavras.length, gancho: !!gancho };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
