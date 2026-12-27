@@ -1,3 +1,4 @@
+// Nó: Voz | preparar
 const VOZ = 'Charon';
 const MODELO_VOZ = 'gemini-3.8-flash-tts';
 const ESTILO = 'Leia em português do Brasil, com voz acolhedora e firme. Diga a primeira frase com energia, como quem chama a atenção de alguém, e o resto com calma, como um devocional cristão.';

@@ -1,3 +1,4 @@
+// Nó: Referências | filtrar e montar criação
 // Filtra os vídeos achados, escreve o andamento e monta o pedido de criação.
 const b = $('Entendimento | ler').first().json;
 const sep = $('YouTube | separar ids').first().json;

@@ -1,3 +1,4 @@
+// Nó: Vídeo | pedido
 // Junta a voz (se o Gemini respondeu) com o texto e monta o pedido para o serviço de vídeo.
 const p = $('Voz | preparar').first().json;
 const g = $input.first().json || {};

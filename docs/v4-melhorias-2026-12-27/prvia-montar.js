@@ -1,5 +1,8 @@
+// Nó: Prévia | montar
 // Monta a prévia, guarda para aprovação e divide em partes para o Telegram. Nada é publicado.
 const b = $('Entendimento | ler').first().json;
+// Postagem da agenda com a publicação automática ligada (/auto pausar desliga): segue direto para o vídeo, sem prévia no Telegram.
+const auto = !!(b.agenda && $getWorkflowStaticData('global').autoPublicar !== false);
 const ref = $('Referências | filtrar e montar criação').first().json;
 const r = $input.first().json;
 const e = b.entendimento;
@@ -35,7 +38,7 @@ const L = [];
 idRef = String($execution.id) + '-' + now.toString(36);
 if (!/^[a-z0-9-]+$/.test(idRef)) throw new Error('ID de prévia inválido');
 L.push('Abrasuamente | Prévia #' + idRef);
-if (b.agenda) L.push('Postagem agendada do ' + (b.agenda.rede === 'instagram' ? 'Instagram' : 'Facebook') + ' ' + b.agenda.n + '/2 · programada para ' + b.agenda.h + ' · ' + b.agenda.tema);
+if (b.agenda) L.push('Postagem agendada do ' + (b.agenda.rede === 'instagram' ? 'Instagram' : 'Facebook') + ' ' + b.agenda.n + '/' + (b.agenda.total || 3) + ' · ' + (auto ? 'publicação automática às ' : 'programada para ') + b.agenda.h + ' · ' + b.agenda.tema);
 L.push((b.modo === 'radar' ? 'Radar: ' : 'Pedido: ') + (e.resumo || b.pedido).toString().slice(0, 300));
 if (b.modo === 'ajuste') L.push('Ajuste aplicado: ' + b.ajuste);
 L.push('');
@@ -103,6 +106,7 @@ if (b.agenda && c.referencia_biblica) {
   const k = b.agenda.rede + '|' + b.agenda.tema;
   vs[k] = [String(c.referencia_biblica).slice(0, 40), ...(vs[k] || []).filter(v => v !== c.referencia_biblica)].slice(0, 20);
 }
+if (auto && idRef && b.modo !== 'radar') return [{ json: { auto: true, ref: idRef, chat_id: b.chat } }];
 L.push('Levou ' + tempo + '.');
 const res = out(L.join('\n'));
 if (b.modo === 'radar') res.forEach(i => { i.json.ref = null; });
