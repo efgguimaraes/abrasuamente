@@ -8200,12 +8200,15 @@
     }
   },
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
   "tags": [],
   "meta": {
     "n8nId": "1rpVSFKLn9WvALsO",
     "createdAt": "2026-12-19T16:29:49.079Z",
-    "updatedAt": "2026-12-29T12:57:50.655Z"
+    "updatedAt": "2026-12-30T13:17:08.296Z"
   }
 }
